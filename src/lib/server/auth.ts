@@ -66,7 +66,7 @@ export const auth = betterAuth({
 					clientSecret: OAUTH_CLIENT_SECRET,
 					discoveryUrl: 'https://auth.hackclub.com/.well-known/openid-configuration',
 					scopes: ['openid', 'profile', 'email', 'slack_id'],
-					overrideUserInfo: false
+					overrideUserInfo: true
 				}
 			]
 		}),
@@ -331,44 +331,62 @@ export const auth = betterAuth({
 			}
 		}),
 		before: createAuthMiddleware(async (ctx) => {
-			if (!ctx.path.startsWith('/email-otp/send-verification-otp')) {
-				return;
-			}
+			switch (true) {
+				case ctx.path.startsWith('/email-otp/send-verification-otp'): {
+					if (!ctx.body.email) {
+						throw new APIError('BAD_REQUEST', { message: 'Email is required.' });
+					}
 
-			if (!ctx.body.email) {
-				throw new APIError('BAD_REQUEST', { message: 'Email is required.' });
-			}
+					const [isMemberOk, isMemberError, isMember] = await clubApi.get('/member/email', {
+						queryParams: {
+							email: ctx.body.email
+						}
+					});
 
-			const [isMemberOk, isMemberError, isMember] = await clubApi.get('/member/email', {
-				queryParams: {
-					email: ctx.body.email
+					const [isLeaderOk, isLeaderError, isLeader] = await clubApi.get('/leader', {
+						queryParams: {
+							email: ctx.body.email
+						}
+					});
+
+					if (!isMemberOk || !isLeaderOk) {
+						console.error(isMemberError || isLeaderError);
+						throw new APIError('BAD_REQUEST', {
+							message: 'Error checking club membership.',
+							cause: isMemberError || isLeaderError
+						});
+					}
+
+					// shitty ai code
+					const inAClub =
+						(isMember.club_name && isMember.club_name.length > 0) ||
+						(typeof isLeader === 'object' &&
+							isLeader !== null &&
+							'club_name' in isLeader &&
+							isLeader.club_name!.length > 0);
+
+					if (!inAClub) {
+						throw new APIError('BAD_REQUEST', {
+							message: 'No club membership found for this email.'
+						});
+					}
+
+					break;
 				}
-			});
+				case ctx.path.startsWith('/email-otp/change-email'): {
+					const accounts = await ctx.context.internalAdapter.findAccounts(
+						ctx.context.session?.user.id || ''
+					);
 
-			const [isLeaderOk, isLeaderError, isLeader] = await clubApi.get('/leader', {
-				queryParams: {
-					email: ctx.body.email
+					if (accounts.some((account) => account.providerId === 'hackclub')) {
+						throw new APIError('BAD_REQUEST', {
+							message:
+								'Email is managed by Hack Club Auth and cannot be changed here, change through Hack Club Auth instead.'
+						});
+					}
+
+					break;
 				}
-			});
-
-			if (!isMemberOk || !isLeaderOk) {
-				console.error(isMemberError || isLeaderError);
-				throw new APIError('BAD_REQUEST', {
-					message: 'Error checking club membership.',
-					cause: isMemberError || isLeaderError
-				});
-			}
-
-			// shitty ai code
-			const inAClub =
-				(isMember.club_name && isMember.club_name.length > 0) ||
-				(typeof isLeader === 'object' &&
-					isLeader !== null &&
-					'club_name' in isLeader &&
-					isLeader.club_name!.length > 0);
-
-			if (!inAClub) {
-				throw new APIError('BAD_REQUEST', { message: 'No club membership found for this email.' });
 			}
 		})
 	}

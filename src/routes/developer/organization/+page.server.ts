@@ -45,7 +45,7 @@ export const load = (async ({ locals, request, cookies }) => {
 		memberData,
 		addMemberForm: await superValidate(
 			{
-				organizationId: organization!.id
+				organizationId: organization?.id || ''
 			},
 			zod4(addMemberSchema),
 			{

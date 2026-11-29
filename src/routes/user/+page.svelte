@@ -8,6 +8,9 @@
 	let { data }: PageProps = $props();
 
 	let email = $state('');
+	let shouldDisableEmail = $derived(
+		data.accounts.some((account) => account.providerId === 'hackclub')
+	);
 </script>
 
 <Head title="User" />
@@ -45,7 +48,7 @@
 				<Card.Content class="flex flex-col gap-2">To do</Card.Content>
 			</Card.Root>
 		</div>
-		<div class="lg:col-span-1">
+		<div class="lg:col-span-2">
 			<Card.Root class="h-full">
 				<Card.Header>
 					<Card.Title>Email</Card.Title>
@@ -54,7 +57,12 @@
 					</Card.Description>
 				</Card.Header>
 				<Card.Content class="flex flex-col gap-2">
-					<ChangeEmail form={data.emailChangeForm} bind:email />
+					<ChangeEmail form={data.emailChangeForm} disabled={shouldDisableEmail} bind:email />
+					{#if shouldDisableEmail}
+						<span class="text-sm text-muted-foreground">
+							You have authed through a Hack Club account, not by email, change it on Hack Club Auth
+						</span>
+					{/if}
 				</Card.Content>
 			</Card.Root>
 		</div>

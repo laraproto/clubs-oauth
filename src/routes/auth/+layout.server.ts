@@ -3,7 +3,7 @@ import type { LayoutServerLoad } from './$types';
 import { auth } from '#lib/server/auth';
 import { APIError } from 'better-auth';
 
-export const load = (async ({ url, request }) => {
+export const load = (async ({ url, request, locals }) => {
 	let oauthClient: OAuthClient | null = null;
 
 	if (url.searchParams.has('client_id')) {
@@ -18,13 +18,13 @@ export const load = (async ({ url, request }) => {
 		} catch (err) {
 			if (err instanceof APIError) {
 				console.error(err);
-			} else if (err instanceof Error) {
-				throw err;
 			}
+			throw err;
 		}
 	}
 
 	return {
-		oauthClient
+		oauthClient,
+		user: locals.user
 	};
 }) satisfies LayoutServerLoad;

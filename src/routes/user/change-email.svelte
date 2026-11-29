@@ -17,17 +17,25 @@
 		ref = $bindable(null),
 		class: className,
 		form: initialForm,
+		// eslint-disable-next-line no-useless-assignment
 		email = $bindable(''),
+		disabled = false,
 		...restProps
 	}: WithElementRef<HTMLFormAttributes> & {
 		form: SuperValidated<Infer<EmailChangeSchema>>;
 		email: string;
+		disabled?: boolean;
 	} = $props();
 
 	const form = superForm(
 		untrack(() => initialForm),
 		{
 			validators: zod4Client(emailChangeSchema),
+			onSubmit({ cancel }) {
+				if (disabled) {
+					cancel();
+				}
+			},
 			onUpdate({ form }) {
 				if (!form.valid) {
 					return;
@@ -84,13 +92,13 @@
 			<Form.Control>
 				{#snippet children({ props })}
 					<Form.Label>Email</Form.Label>
-					<Input {...props} bind:value={$formData.email} />
+					<Input {...props} {disabled} bind:value={$formData.email} />
 				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>
 		<Field>
-			<Form.Button type="submit">Change Email</Form.Button>
+			<Form.Button type="submit" {disabled}>Change Email</Form.Button>
 		</Field>
 	</FieldGroup>
 </form>
