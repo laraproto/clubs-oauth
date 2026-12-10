@@ -6,7 +6,7 @@
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { editApplicationSchema, type EditApplicationSchema } from './schema';
-	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
+	import { type SuperValidated, type Infer, superForm, stringProxy } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
 
@@ -25,6 +25,13 @@
 	);
 
 	const { form: formData, enhance } = form;
+
+	const uriProxy = stringProxy(form, 'uri', {
+		empty: 'null'
+	});
+	const logoProxy = stringProxy(form, 'logo', {
+		empty: 'null'
+	});
 </script>
 
 <div class="flex flex-1 flex-col gap-4">
@@ -49,7 +56,7 @@
 						<Form.Control>
 							{#snippet children({ props })}
 								<Form.Label>URI</Form.Label>
-								<Input {...props} bind:value={$formData.uri} />
+								<Input {...props} bind:value={$uriProxy} />
 							{/snippet}
 						</Form.Control>
 						<Form.Description>Optional URI to link back to application.</Form.Description>
@@ -59,7 +66,7 @@
 						<Form.Control>
 							{#snippet children({ props })}
 								<Form.Label>Logo</Form.Label>
-								<Input {...props} bind:value={$formData.logo} />
+								<Input {...props} bind:value={$logoProxy} />
 							{/snippet}
 						</Form.Control>
 						<Form.Description>Optional logo to show on consent page.</Form.Description>

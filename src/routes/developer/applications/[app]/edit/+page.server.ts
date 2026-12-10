@@ -47,8 +47,8 @@ export const load = (async ({ request, params, cookies }) => {
 		editApplicationForm: await superValidate(
 			{
 				name: app.client_name,
-				uri: app.client_uri,
-				logo: app.logo_uri,
+				uri: app.client_uri ?? null,
+				logo: app.logo_uri ?? null,
 				scopes: app.scope,
 				redirectUris: app.redirect_uris
 			},

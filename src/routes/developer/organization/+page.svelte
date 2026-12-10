@@ -9,16 +9,21 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { addMemberSchema } from './schema';
+	import { removeMember, deleteOrganization, leaveOrganization } from './data.remote';
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 
 	let { data }: PageProps = $props();
 
-	let addMemberDialogOpen = $state(false);
+	let dialogState = $state({
+		deleteOrganizationDialogOpen: false,
+		addMemberDialogOpen: false
+	});
 
 	const roles = [
 		{
@@ -44,7 +49,7 @@
 				if (result.type !== 'success') {
 					return;
 				}
-				addMemberDialogOpen = false;
+				dialogState.addMemberDialogOpen = false;
 			}
 		}
 	);
@@ -59,7 +64,7 @@
 {#if data.organization}
 	<div class="container mx-auto my-8 flex flex-col gap-4 px-4">
 		<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-			<div class="flex flex-col gap-4 lg:col-span-1 lg:row-span-2">
+			<div class="flex flex-col gap-4 lg:col-span-1 lg:row-span-3">
 				<Card.Root class="relative mx-auto w-full pt-0">
 					<div class="absolute inset-0 z-15 aspect-video bg-black/35"></div>
 					<img
@@ -77,6 +82,20 @@
 							Edit
 						</Button>
 					</Card.Footer>
+				</Card.Root>
+				<Card.Root class="border border-destructive bg-destructive/20">
+					<Card.Header>
+						<Card.Title>Danger Zone</Card.Title>
+					</Card.Header>
+					<Card.Content>
+						<Button
+							variant="destructive"
+							class="mt-2 w-full"
+							onclick={() => (dialogState.deleteOrganizationDialogOpen = true)}
+						>
+							Delete Organization
+						</Button>
+					</Card.Content>
 				</Card.Root>
 			</div>
 			<div class="lg:col-span-2">
@@ -104,17 +123,34 @@
 											{member.role.charAt(0).toUpperCase() + member.role.slice(1)}
 										</span>
 										{#if member.role !== 'owner'}
-											<Button variant="destructive" size="sm">Remove</Button>
+											<form {...removeMember} class="inline-block">
+												<input {...removeMember.fields.memberId.as('hidden', member.id)} />
+												<input
+													{...removeMember.fields.organizationId.as(
+														'hidden',
+														data.organization?.id
+													)}
+												/>
+												<Button variant="destructive" size="sm" type="submit">Remove</Button>
+											</form>
 											<!-- eslint-disable-next-line svelte/no-dupe-else-if-blocks -->
 										{:else if member.userId == sidebar.user?.id && member.role !== 'owner'}
-											<Button variant="destructive" size="sm">Leave</Button>
+											<form {...leaveOrganization} class="inline-block">
+												<input
+													{...leaveOrganization.fields.organizationId.as(
+														'hidden',
+														data.organization?.id
+													)}
+												/>
+												<Button variant="destructive" size="sm" type="submit">Leave</Button>
+											</form>
 										{/if}
 									</span>
 								</div>
 							</span>
 						{/each}
 						<Separator class="my-2" />
-						<Button class="mt-2 w-full" onclick={() => (addMemberDialogOpen = true)}>
+						<Button class="mt-2 w-full" onclick={() => (dialogState.addMemberDialogOpen = true)}>
 							Add Member
 						</Button>
 					</Card.Content>
@@ -123,7 +159,17 @@
 		</div>
 	</div>
 
-	<Dialog.Root bind:open={addMemberDialogOpen}>
+	<ConfirmDialog
+		bind:open={dialogState.deleteOrganizationDialogOpen}
+		variant="destructive"
+		title="Delete Organization"
+		description="Are you sure you want to delete this organization? This action cannot be undone."
+		formCommand={deleteOrganization}
+	>
+		<input {...deleteOrganization.fields.organizationId.as('hidden', data.organization?.id)} />
+	</ConfirmDialog>
+
+	<Dialog.Root bind:open={dialogState.addMemberDialogOpen}>
 		<Dialog.Content>
 			<form action="?/addMember" method="POST" use:enhance>
 				<div class="flex items-center gap-2 pt-4">

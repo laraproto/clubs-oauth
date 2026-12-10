@@ -149,7 +149,7 @@ export const revokeAuthorization = command(z.string(), async (app) => {
 		where: {
 			clientId: app,
 			revoked: {
-				isNotNull: true
+				isNull: true
 			}
 		}
 	});

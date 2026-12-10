@@ -91,7 +91,6 @@
 		<Form.Field {form} name="email">
 			<Form.Control>
 				{#snippet children({ props })}
-					<Form.Label>Email</Form.Label>
 					<Input {...props} {disabled} bind:value={$formData.email} />
 				{/snippet}
 			</Form.Control>

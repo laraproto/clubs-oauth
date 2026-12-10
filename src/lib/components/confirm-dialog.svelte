@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import type { RemoteForm, RemoteFormInput } from '$app/server';
 	import type { Snippet } from 'svelte';
 	import type { VariantProps } from 'tailwind-variants';
 
@@ -12,6 +13,7 @@
 		children,
 		onConfirm,
 		onCancel,
+		formCommand,
 		...restProps
 	}: {
 		open: boolean;
@@ -19,19 +21,22 @@
 		description: string;
 		variant?: VariantProps<typeof buttonVariants>['variant'];
 		children?: Snippet;
-		onConfirm: () => void;
+		onConfirm?: () => void;
 		onCancel?: () => void;
+		formCommand?: RemoteForm<RemoteFormInput | void, unknown>;
 	} = $props();
 
 	const onSubmit = (event: SubmitEvent) => {
-		event.preventDefault();
-		onConfirm();
+		if (onConfirm) {
+			event.preventDefault();
+			onConfirm();
+		}
 	};
 </script>
 
 <Dialog.Root bind:open {...restProps}>
 	<Dialog.Content class="sm:max-w-106.25">
-		<form onsubmit={onSubmit}>
+		<form onsubmit={onSubmit} {...formCommand}>
 			<Dialog.Header class="mb-4">
 				<Dialog.Title>{title}</Dialog.Title>
 				<Dialog.Description>

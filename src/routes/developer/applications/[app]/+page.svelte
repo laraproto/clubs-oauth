@@ -55,7 +55,7 @@
 						</Button>
 					</Card.Footer>
 				</Card.Root>
-				<Card.Root class="max-h-fit border border-destructive bg-destructive/20">
+				<Card.Root class="border border-destructive bg-destructive/20">
 					<Card.Header>
 						<Card.Title>Danger Zone</Card.Title>
 					</Card.Header>
@@ -95,7 +95,7 @@
 										navigator.clipboard.writeText(data.app?.client_id || '');
 										copied = true;
 									}}
-									class="max-w-fit rounded-md bg-muted p-2"
+									class="max-w-fit truncate rounded-md bg-muted p-2"
 								>
 									<code>{data.app?.client_id}</code>
 								</Tooltip.Trigger>
@@ -121,7 +121,7 @@
 											navigator.clipboard.writeText(newClientSecret!);
 											copied = true;
 										}}
-										class="max-w-fit rounded-md bg-muted p-2"
+										class="max-w-fit truncate rounded-md bg-muted p-2"
 									>
 										<code>{newClientSecret}</code>
 									</Tooltip.Trigger>

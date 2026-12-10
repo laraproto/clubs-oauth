@@ -28,8 +28,8 @@ export const load = (async ({ params, cookies }) => {
 		editApplicationForm: await superValidate(
 			{
 				name: app.name ?? undefined,
-				uri: app.uri ?? undefined,
-				logo: app.icon ?? undefined,
+				uri: app.uri ?? null,
+				logo: app.icon ?? null,
 				scopes: app.scopes?.join(' '),
 				redirectUris: app.redirectUris,
 				skipConsent: app.skipConsent ?? false

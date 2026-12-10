@@ -20,6 +20,7 @@ export const GET: RequestHandler = async ({ request, params, cookies }) => {
 			headers: request.headers
 		});
 	} catch (err) {
+		console.error(err);
 		if (err instanceof APIError) {
 			return redirect(
 				303,
@@ -31,7 +32,6 @@ export const GET: RequestHandler = async ({ request, params, cookies }) => {
 				cookies
 			);
 		}
-		console.error(err);
 		return redirect(
 			303,
 			resolve('/developer/dashboard'),
