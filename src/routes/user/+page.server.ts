@@ -2,11 +2,37 @@ import type { PageServerLoad, Actions } from './$types';
 import { fail, setError, superValidate } from 'sveltekit-superforms';
 import { emailChangeSchema, emailChangeOtpSchema } from './schema';
 import { zod4 } from 'sveltekit-superforms/adapters';
+import type { OAuthConsentWithClient } from '#lib/types/oauth';
 import { APIError } from 'better-auth';
 import { auth } from '#lib/server/auth';
 
-export const load = (async () => {
+export const load = (async ({ request }) => {
+	const oauthConsents: OAuthConsentWithClient[] = [];
+	try {
+		const basicConsents = await auth.api.getOAuthConsents({
+			headers: request.headers
+		});
+
+		for (const consent of basicConsents) {
+			const client = await auth.api.getOAuthClientPublic({
+				query: {
+					client_id: consent.clientId
+				},
+				headers: request.headers
+			});
+			oauthConsents.push({
+				...consent,
+				client
+			});
+		}
+	} catch (err) {
+		if (err instanceof APIError) {
+			console.error(err);
+		}
+	}
+
 	return {
+		oauthConsents,
 		emailChangeForm: await superValidate(zod4(emailChangeSchema), {
 			id: 'email-change-form'
 		}),

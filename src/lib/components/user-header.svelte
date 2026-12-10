@@ -16,7 +16,7 @@
 		<NavigationMenu.Root>
 			<NavigationMenu.List></NavigationMenu.List>
 		</NavigationMenu.Root>
-		<div class="w-full sm:ms-auto sm:w-auto">
+		<div class="ms-auto w-auto">
 			<Button
 				variant="outline"
 				onclick={() => {

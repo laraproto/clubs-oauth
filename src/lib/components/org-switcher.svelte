@@ -29,7 +29,7 @@
 								{#if activeOrg.logo}
 									<img src={activeOrg.logo} alt="logo" class="size-8 rounded-md" />
 								{:else}
-									<Avatar.Root class="size-8 rounded-lg">
+									<Avatar.Root class="size-8">
 										<Avatar.Image alt={activeOrg?.name?.charAt(0).toUpperCase()} />
 										<Avatar.Fallback>{activeOrg?.name?.charAt(0).toUpperCase()}</Avatar.Fallback>
 									</Avatar.Root>
@@ -69,11 +69,11 @@
 						}}
 						class="gap-2 p-2"
 					>
-						<div class="flex size-6 items-center justify-center rounded-md border">
+						<div class="flex size-8 items-center justify-center">
 							{#if organization.logo}
 								<img src={organization.logo} alt="logo" class="size-8 rounded-md" />
 							{:else}
-								<Avatar.Root class="size-8 rounded-lg">
+								<Avatar.Root class="size-8">
 									<Avatar.Image alt={organization?.name?.charAt(0).toUpperCase()} />
 									<Avatar.Fallback>{organization?.name?.charAt(0).toUpperCase()}</Avatar.Fallback>
 								</Avatar.Root>

@@ -3,18 +3,26 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Avatar from '#lib/components/ui/avatar/index.js';
+	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { addMemberSchema } from './schema';
-	import { removeMember, deleteOrganization, leaveOrganization } from './data.remote';
+	import {
+		removeMember,
+		updateMemberRole,
+		deleteOrganization,
+		leaveOrganization
+	} from './data.remote';
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
+	import { refreshAll } from '$app/navigation';
 	import type { PageProps } from './$types';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 
@@ -22,8 +30,13 @@
 
 	let dialogState = $state({
 		deleteOrganizationDialogOpen: false,
-		addMemberDialogOpen: false
+		addMemberDialogOpen: false,
+		updateRoleDialogOpen: false,
+		removeMemberDialogOpen: false,
+		leaveOrganizationDialogOpen: false
 	});
+
+	let targetMemberId = $state<string | null>(null);
 
 	const roles = [
 		{
@@ -92,6 +105,8 @@
 							variant="destructive"
 							class="mt-2 w-full"
 							onclick={() => (dialogState.deleteOrganizationDialogOpen = true)}
+							disabled={data.memberData?.members.find((m) => m.userId === sidebar.user?.id)
+								?.role !== 'owner'}
 						>
 							Delete Organization
 						</Button>
@@ -119,31 +134,56 @@
 										<span class="text-muted-foreground">({member.user.email})</span>
 									</span>
 									<span class="block">
-										<span class="text-muted-foreground">
-											{member.role.charAt(0).toUpperCase() + member.role.slice(1)}
+										<span class="inline-block text-muted-foreground">
+											{let role = $derived.by(
+												() => member.role.charAt(0).toUpperCase() + member.role.slice(1)
+											)}
+											{#if member.role !== 'owner' && data.memberData?.members.find((m) => m.userId === sidebar.user?.id)?.role === 'owner'}
+												<DropdownMenu.Root>
+													<DropdownMenu.Trigger class="flex items-center gap-1">
+														{role}
+														<ChevronDownIcon data-icon="inline-end" class="size-3.5" />
+													</DropdownMenu.Trigger>
+													<DropdownMenu.Content align="center">
+														{#each roles as r (r.value)}
+															<DropdownMenu.Item
+																class="cursor-pointer"
+																onclick={() =>
+																	updateMemberRole({
+																		organizationId: data.organization?.id as string,
+																		memberId: member.id,
+																		role: r.value as 'admin' | 'member'
+																	}).then(() => refreshAll())}
+															>
+																{r.label}
+															</DropdownMenu.Item>
+														{/each}
+													</DropdownMenu.Content>
+												</DropdownMenu.Root>
+											{:else}
+												{role}
+											{/if}
 										</span>
 										{#if member.role !== 'owner'}
-											<form {...removeMember} class="inline-block">
-												<input {...removeMember.fields.memberId.as('hidden', member.id)} />
-												<input
-													{...removeMember.fields.organizationId.as(
-														'hidden',
-														data.organization?.id
-													)}
-												/>
-												<Button variant="destructive" size="sm" type="submit">Remove</Button>
-											</form>
+											<Button
+												variant="destructive"
+												size="sm"
+												onclick={() => {
+													targetMemberId = member.id;
+													dialogState.removeMemberDialogOpen = true;
+												}}
+											>
+												Remove
+											</Button>
 											<!-- eslint-disable-next-line svelte/no-dupe-else-if-blocks -->
 										{:else if member.userId == sidebar.user?.id && member.role !== 'owner'}
-											<form {...leaveOrganization} class="inline-block">
-												<input
-													{...leaveOrganization.fields.organizationId.as(
-														'hidden',
-														data.organization?.id
-													)}
-												/>
-												<Button variant="destructive" size="sm" type="submit">Leave</Button>
-											</form>
+											<Button
+												variant="destructive"
+												size="sm"
+												onclick={() => (dialogState.leaveOrganizationDialogOpen = true)}
+											>
+												Leave
+											</Button>
 										{/if}
 									</span>
 								</div>
@@ -167,6 +207,27 @@
 		formCommand={deleteOrganization}
 	>
 		<input {...deleteOrganization.fields.organizationId.as('hidden', data.organization?.id)} />
+	</ConfirmDialog>
+
+	<ConfirmDialog
+		bind:open={dialogState.removeMemberDialogOpen}
+		variant="destructive"
+		title="Remove Member"
+		description="Are you sure you want to remove this member from the organization? This action cannot be undone."
+		formCommand={removeMember}
+	>
+		<input {...removeMember.fields.memberId.as('hidden', targetMemberId!)} />
+		<input {...removeMember.fields.organizationId.as('hidden', data.organization?.id)} />
+	</ConfirmDialog>
+
+	<ConfirmDialog
+		bind:open={dialogState.leaveOrganizationDialogOpen}
+		variant="destructive"
+		title="Leave Organization"
+		description="Are you sure you want to leave this organization? This action cannot be undone."
+		formCommand={leaveOrganization}
+	>
+		<input {...leaveOrganization.fields.organizationId.as('hidden', data.organization?.id)} />
 	</ConfirmDialog>
 
 	<Dialog.Root bind:open={dialogState.addMemberDialogOpen}>

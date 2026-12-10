@@ -2,6 +2,7 @@ import { command, getRequestEvent } from '$app/server';
 import { auth } from '#lib/server/auth';
 import { z } from 'zod';
 import { APIError } from 'better-auth/api';
+import { setFlash } from 'sveltekit-flash-message/server';
 import { error } from '@sveltejs/kit';
 
 export const signout = command(async () => {
@@ -25,10 +26,42 @@ export const authConsent = command(z.object({ consent: z.boolean() }), async (da
 	} catch (err) {
 		if (err instanceof APIError) {
 			console.error(err);
+			setFlash({ message: err.message, type: 'error' }, event.cookies);
 			return error(500, err.body?.error);
 		}
+		setFlash(
+			{ type: 'error', message: 'Unknown error, go poke somebody on Slack about it' },
+			event.cookies
+		);
 		console.error(err);
+		return true;
 	}
+});
+
+export const authRevokeConsent = command(z.string(), async (consentId) => {
+	const event = getRequestEvent();
+	try {
+		await auth.api.deleteOAuthConsent({
+			body: {
+				id: consentId
+			},
+			headers: event.request.headers
+		});
+	} catch (err) {
+		if (err instanceof APIError) {
+			console.error(err);
+			setFlash({ message: err.message, type: 'error' }, event.cookies);
+			return error(500, err.body?.error);
+		}
+		setFlash(
+			{ type: 'error', message: 'Unknown error, go poke somebody on Slack about it' },
+			event.cookies
+		);
+		console.error(err);
+		return true;
+	}
+	setFlash({ message: 'Authorization revoked', type: 'success' }, event.cookies);
+	return true;
 });
 
 export const setActiveOrganization = command(z.string(), async (app) => {
@@ -44,8 +77,14 @@ export const setActiveOrganization = command(z.string(), async (app) => {
 	} catch (err) {
 		if (err instanceof APIError) {
 			console.error(err);
+			setFlash({ message: err.message, type: 'error' }, event.cookies);
 			return error(500, err.body?.error);
 		}
+		setFlash(
+			{ type: 'error', message: 'Unknown error, go poke somebody on Slack about it' },
+			event.cookies
+		);
 		console.error(err);
+		return true;
 	}
 });

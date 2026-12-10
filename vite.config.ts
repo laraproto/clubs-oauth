@@ -57,6 +57,10 @@ export default defineConfig(({ mode }) => {
 			]
 		},
 		server: { allowedHosts: [new URL(env.ORIGIN ?? 'localhost:5173').host] },
-		devtools: { apply: 'serve', clientAuth: true }
+		devtools: {
+			apply: 'serve',
+			clientAuth: true,
+			allowedOrigins: [new URL(env.ORIGIN ?? 'localhost:5173').origin]
+		}
 	};
 });
