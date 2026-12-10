@@ -1,3 +1,4 @@
+import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -10,6 +11,7 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		plugins: [
+			svelteDevtools(),
 			tailwindcss(),
 			sveltekit({
 				compilerOptions: {
@@ -54,8 +56,7 @@ export default defineConfig(({ mode }) => {
 				}
 			]
 		},
-		server: {
-			allowedHosts: [new URL(env.ORIGIN ?? 'localhost:5173').host]
-		}
+		server: { allowedHosts: [new URL(env.ORIGIN ?? 'localhost:5173').host] },
+		devtools: { apply: 'serve', clientAuth: true }
 	};
 });
