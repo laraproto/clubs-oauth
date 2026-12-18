@@ -156,7 +156,7 @@ export const auth = betterAuth({
 	user: {
 		additionalFields: {
 			clubRole: {
-				type: ['member', 'leader'],
+				type: ['member', 'co-leader', 'leader'],
 				required: false,
 				input: false
 			},

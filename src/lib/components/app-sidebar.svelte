@@ -3,6 +3,7 @@
 	import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
 	import UserGroupIcon from '@lucide/svelte/icons/user-group';
 	import NotebookIcon from '@lucide/svelte/icons/notebook-pen';
+	import BugIcon from '@lucide/svelte/icons/bug';
 
 	export const data: {
 		navMain: ComponentProps<typeof NavMain>['items'];
@@ -40,6 +41,11 @@
 				title: 'Requests',
 				icon: NotebookIcon,
 				url: '/developer/admin/requests'
+			},
+			{
+				title: 'Debug',
+				icon: BugIcon,
+				url: '/developer/admin/debug'
 			}
 		]
 	};

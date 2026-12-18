@@ -34,7 +34,7 @@ export const authConsent = command(z.object({ consent: z.boolean() }), async (da
 			event.cookies
 		);
 		console.error(err);
-		return true;
+		return null;
 	}
 });
 

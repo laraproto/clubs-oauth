@@ -1,5 +1,4 @@
 <script lang="ts">
-	import GalleryVerticalEndIcon from '@lucide/svelte/icons/gallery-vertical-end';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -9,18 +8,11 @@
 	<div class="flex flex-col gap-4 p-6 md:p-10">
 		<div class="flex justify-center gap-2 md:justify-start">
 			<span class="flex items-center gap-2 font-medium">
-				<div
-					class={[
-						'flex size-10 items-center justify-center rounded-md text-primary-foreground',
-						!data.oauthClient?.logo_uri && 'bg-primary'
-					]}
-				>
-					{#if data.oauthClient?.logo_uri}
+				{#if data.oauthClient?.logo_uri}
+					<div class="flex size-10 items-center justify-center rounded-md text-primary-foreground">
 						<img src={data.oauthClient.logo_uri} alt="logo" class="size-10 rounded-md" />
-					{:else}
-						<GalleryVerticalEndIcon class="size-8" />
-					{/if}
-				</div>
+					</div>
+				{/if}
 				{data.oauthClient?.client_name ?? 'Clubs OAuth'}
 			</span>
 		</div>
