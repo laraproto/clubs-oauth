@@ -6,8 +6,8 @@ Wrapper around hack club clubs api (would've been better if I could have just us
 
 - [x] Improve the chaos known as auth, particularly with hca
 - [x] Add the club_name and club_role claims to the oauth server
-- [ ] Finish user page with revoke authorizations and hca linking
-- [ ] stats (pain)
+- [x] Finish user page with revoke authorizations and hca linking
+- [x] stats (pain)
 
 ## Development
 
@@ -22,4 +22,11 @@ bun run dev
 
 ## Production
 
-This is honestly not far off of being production ready but that's just because the oauth server is really the only complex part here
+### Requirements
+
+- PostgreSQL
+- Clubapi key (duh)
+- SMTP Server (hook it up to mailpit reviewers)
+- HCA Client for hca auth, also good for people who aren't in a club but need an oauth app
+
+Steal the .env.example file from here and fill it out with what's required, also download a build from the releases tab

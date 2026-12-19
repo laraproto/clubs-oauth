@@ -4,6 +4,7 @@
 		"rewriteRelativeImportExtensions": true,
 		"sourceMap": true,
 		"strict": true,
+		"types": ["$app/types", "@types/bun"],
 		"paths": {
 			"#lib/*": ["./src/lib/*"],
 			"#lib": ["./src/lib/index.js"]

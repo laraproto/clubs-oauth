@@ -5,6 +5,7 @@ import { relations } from './relations';
 import { authRelations } from './auth.schema';
 import { DATABASE_URL, DRIZZLE_MIGRATION_DIR } from '$app/env/private';
 import { building } from '$app/env';
+import * as path from 'node:path';
 
 if (!DATABASE_URL) throw new Error('DATABASE_URL is not set');
 
@@ -16,7 +17,11 @@ export const db = drizzle({
 });
 
 if (!building) {
-	migrate(db, { migrationsFolder: DRIZZLE_MIGRATION_DIR || './drizzle' });
+	migrate(db, {
+		migrationsFolder: Bun.isStandaloneExecutable
+			? path.join(import.meta.dir, 'drizzle')
+			: DRIZZLE_MIGRATION_DIR || './drizzle'
+	});
 }
 
 export * as schema from './schema';
