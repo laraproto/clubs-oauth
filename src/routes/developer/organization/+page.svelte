@@ -20,6 +20,7 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
+	import { fromAction } from 'svelte/attachments';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import { refreshAll } from '$app/navigation';
@@ -232,7 +233,7 @@
 
 	<Dialog.Root bind:open={dialogState.addMemberDialogOpen}>
 		<Dialog.Content>
-			<form action="?/addMember" method="POST" use:enhance>
+			<form action="?/addMember" method="POST" {@attach fromAction(enhance)}>
 				<div class="flex items-center gap-2 pt-4">
 					<div class="grid flex-1 gap-2">
 						<Form.Field {form} name="email">

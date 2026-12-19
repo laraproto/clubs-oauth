@@ -5,7 +5,9 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 export const variables = defineEnvVars({
 	DATABASE_URL: {
 		description: 'The database connection string.',
-		schema: building ? z.optional(z.string()) : z.string()
+		schema: building
+			? z.optional(z.string()).default('postgress://localhost:5432/local')
+			: z.string()
 	},
 	DRIZZLE_MIGRATION_DIR: {
 		description:
@@ -14,12 +16,12 @@ export const variables = defineEnvVars({
 	},
 	ORIGIN: {
 		description: 'The app origin (base URL), e.g. `http://localhost:5173`.',
-		schema: building ? z.optional(z.string()) : z.string()
+		schema: building ? z.optional(z.string()).default('http://localhost:5173') : z.string()
 	},
 	APP_SECRET: {
 		description:
 			'Secret used to sign tokens. For production use 32 characters generated with high entropy. See [Better Auth installation](https://www.better-auth.com/docs/installation).',
-		schema: building ? z.optional(z.string()) : z.string()
+		schema: building ? z.optional(z.string()).default('NOTSECUREUSEDWHENBUILDING') : z.string()
 	},
 	CLUBS_API_KEY: {
 		description: 'The API key for the Hack Club Clubs API.',
