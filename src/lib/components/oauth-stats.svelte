@@ -230,6 +230,7 @@
 						}
 					]}
 					legend
+					seriesLayout="overlap"
 					props={{
 						area: { curve: curveMonotoneX, 'fill-opacity': 0.3, line: { class: 'stroke-2' } },
 						xAxis: { format: shortDate, ticks: Math.min(daily.length, 7) },
