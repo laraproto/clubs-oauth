@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-bun';
 import { sveltekit } from '@sveltejs/kit/vite';
+import type { Build } from 'bun';
 
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), '');
@@ -23,7 +24,11 @@ export default defineConfig(({ mode }) => {
 				adapter: adapter({
 					buildOptions: {
 						compile: {
-							assets: ['./drizzle']
+							assets: ['./drizzle'],
+							...(typeof env.BUILD_TARGET === 'string' && {
+								outfile: (env.BUILD_TARGET as Build.CompileTarget) ?? 'server',
+								target: (env.BUILD_TARGET as Build.CompileTarget) ?? undefined
+							})
 						}
 					}
 				}),
