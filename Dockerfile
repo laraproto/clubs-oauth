@@ -8,7 +8,7 @@ RUN bun install --frozen-lockfile
 
 RUN bun run build
 
-FROM oven/bun:1.5-distroless
+FROM gcr.io/distroless/base-debian13
 
 LABEL org.opencontainers.image.source="https://git.hackclub.app/laraproto/clubs-oauth"
 LABEL org.opencontainers.image.authors="laraproto <laraproto@proton.me>"
