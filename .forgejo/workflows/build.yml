@@ -163,45 +163,45 @@ jobs:
           push: ${{ forgejo.event_name != 'pull_request' }}
           tags: git.hackclub.app/${{ forgejo.repository }}:${{ forgejo.ref_name }}
 
-    release:
-      runs-on: ubuntu-latest
-      name: Create release
-      steps:
-        - uses: actions/checkout@v7
+  release:
+    runs-on: ubuntu-latest
+    name: Create release
+    steps:
+      - uses: actions/checkout@v7
 
-        - name: fetch jwt
-          id: jwt
-          env:
-            # Step 2: Use the "Audience" value; in this example it
-            # is separated out from the small script below,
-            # but it can be placed inline as well.
-            # Safe to commit to public code -- not confidential.
-            AUD: u:1:1ad9437e-59cd-4b6a-a438-d9e0aa40ade5
-          # Step 2: HTTP request to Forgejo. This script uses `curl`
-          # and `jq` and assumes they are available, but any HTTP
-          # client can be used.
-          run: |
-            jwt=$( \
-              curl --fail \
-              -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUD" \
-              | jq -r ".value" \
-            )
-            # ::add-mask:: tells Forgejo Runner that the JWT
-            # is a secret which should be masked in the logs.
-            echo "::add-mask::$jwt"
-            echo "jwt=$jwt" >> $FORGEJO_OUTPUT
+      - name: fetch jwt
+        id: jwt
+        env:
+          # Step 2: Use the "Audience" value; in this example it
+          # is separated out from the small script below,
+          # but it can be placed inline as well.
+          # Safe to commit to public code -- not confidential.
+          AUD: u:1:1ad9437e-59cd-4b6a-a438-d9e0aa40ade5
+        # Step 2: HTTP request to Forgejo. This script uses `curl`
+        # and `jq` and assumes they are available, but any HTTP
+        # client can be used.
+        run: |
+          jwt=$( \
+            curl --fail \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUD" \
+            | jq -r ".value" \
+          )
+          # ::add-mask:: tells Forgejo Runner that the JWT
+          # is a secret which should be masked in the logs.
+          echo "::add-mask::$jwt"
+          echo "jwt=$jwt" >> $FORGEJO_OUTPUT
 
-        - name: Download artifacts
-        - uses: forgejo/download-artifact@v4
-          with:
-            path: dist
+      - name: Download artifacts
+      - uses: forgejo/download-artifact@v4
+        with:
+          path: dist
 
-        - name: Create release
-          uses: actions/forgejo-release@v2
-          with:
-            direction: upload
-            token: ${{ steps.jwt.outputs.jwt }}
-            release-dir: dist
-            release-notes: |
-              Release ${{ forgejo.ref_name }}
+      - name: Create release
+        uses: actions/forgejo-release@v2
+        with:
+          direction: upload
+          token: ${{ steps.jwt.outputs.jwt }}
+          release-dir: dist
+          release-notes: |
+            Release ${{ forgejo.ref_name }}
