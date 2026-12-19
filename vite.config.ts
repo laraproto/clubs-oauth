@@ -22,7 +22,9 @@ export default defineConfig(({ mode }) => {
 				},
 				adapter: adapter({
 					buildOptions: {
-						compile: true
+						compile: {
+							assets: ['./drizzle']
+						}
 					}
 				}),
 				experimental: { remoteFunctions: true }

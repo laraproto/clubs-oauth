@@ -4,6 +4,11 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 
 export const variables = defineEnvVars({
 	DATABASE_URL: { description: 'The database connection string.' },
+	DRIZZLE_MIGRATION_DIR: {
+		description:
+			'The directory where Drizzle migrations are stored. Defaults to `./drizzle` in the project root.',
+		schema: z.string().default('./drizzle')
+	},
 	ORIGIN: {
 		description: 'The app origin (base URL), e.g. `http://localhost:5173`.'
 	},
@@ -15,10 +20,10 @@ export const variables = defineEnvVars({
 		description: 'The API key for the Hack Club Clubs API.'
 	},
 	OAUTH_CLIENT_ID: {
-		description: 'The client ID for the OAuth provider.'
+		description: 'The client ID for the Hack Club Auth Client.'
 	},
 	OAUTH_CLIENT_SECRET: {
-		description: 'The client secret for the OAuth provider.'
+		description: 'The client secret for the Hack Club Auth Client.'
 	},
 	ADMIN_EMAILS: {
 		description:
