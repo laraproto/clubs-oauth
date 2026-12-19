@@ -62,8 +62,15 @@
 		const [item] = visibleSeries;
 		const tooltipData = chartCtx.tooltip.data;
 
-		// Get the x-axis label value from the raw tooltip data (e.g. a Date or month string)
-		const dataLabel = tooltipData != null ? chartCtx.x(tooltipData) : undefined;
+		// Label from the category axis of the raw tooltip data (e.g. a Date or month string).
+		// Horizontal charts plot values on x, so their category is y; reading x there would
+		// give the series values instead (e.g. "0,0" for a grouped bar).
+		const dataLabel =
+			tooltipData != null
+				? chartCtx.valueAxis === "x"
+					? chartCtx.y(tooltipData)
+					: chartCtx.x(tooltipData)
+				: undefined;
 
 		const key = labelKey ?? item?.label ?? item?.key ?? "value";
 		const itemConfig = getPayloadConfigFromPayload(
@@ -154,7 +161,7 @@
 						{/if}
 						<div
 							class={cn(
-								"flex flex-1 shrink-0 justify-between leading-none",
+								"flex flex-1 shrink-0 justify-between gap-4 leading-none",
 								nestLabel ? "items-end" : "items-center"
 							)}
 						>

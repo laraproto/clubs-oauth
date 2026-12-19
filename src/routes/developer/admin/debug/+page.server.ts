@@ -30,6 +30,13 @@ export const actions = {
 			});
 		}
 
+		if (event.locals.user && event.locals.user.role !== 'admin') {
+			return fail(403, {
+				form,
+				message: 'You do not have permission to perform this action.'
+			});
+		}
+
 		try {
 			await db
 				.update(schema.user)
