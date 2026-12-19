@@ -10,6 +10,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+
       - name: fetch jwt
         id: jwt
         env:
@@ -32,7 +34,6 @@ jobs:
           # is a secret which should be masked in the logs.
           echo "::add-mask::$jwt"
           echo "jwt=$jwt" >> $FORGEJO_OUTPUT
-      - uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
