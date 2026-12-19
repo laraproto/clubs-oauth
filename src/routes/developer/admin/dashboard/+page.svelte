@@ -6,6 +6,6 @@
 	let { data }: PageProps = $props();
 </script>
 
-<Head title="Admin overview" />
+<Head title="Admin Overview" />
 
 <OAuthStats stats={data.stats} apps={data.apps} app={data.app} />
