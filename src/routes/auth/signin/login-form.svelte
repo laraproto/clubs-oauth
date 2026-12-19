@@ -14,6 +14,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
+	import { fromAction } from 'svelte/attachments';
 	import Head from '#lib/components/head.svelte';
 	import FieldSeparator from '#lib/components/ui/field/field-separator.svelte';
 	import { Button } from '#lib/components/ui/button/index';
@@ -67,7 +68,7 @@
 		bind:this={ref}
 		action="?/email"
 		method="POST"
-		use:enhance
+		{@attach fromAction(enhance)}
 		{...restProps}
 	>
 		<div class="flex flex-col items-center gap-1 text-center">
@@ -115,7 +116,11 @@
 	</form>
 	<FieldSeparator>Or continue with</FieldSeparator>
 	<Field>
-		<form method="POST" action={`?/hca&${page.url.searchParams.toString()}`} use:sveltekitEnhance>
+		<form
+			method="POST"
+			action={`?/hca&${page.url.searchParams.toString()}`}
+			{@attach fromAction(sveltekitEnhance)}
+		>
 			<Button variant="outline" type="submit" class="w-full">
 				<img
 					src="https://assets.hackclub.com/icon-rounded.svg"

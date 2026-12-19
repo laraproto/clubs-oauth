@@ -8,6 +8,7 @@
 	import { type SuperValidated, type Infer, superForm, stringProxy } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
+	import { fromAction } from 'svelte/attachments';
 	import { getOrganizations } from '../data.remote';
 
 	let {
@@ -47,7 +48,7 @@
 
 <div class="flex flex-1 flex-col gap-4">
 	<Card.Root class="container w-full flex-1 flex-col">
-		<form method="POST" use:enhance>
+		<form method="POST" {@attach fromAction(enhance)}>
 			<Card.Header class="pb-6">
 				<Card.Title>New Application Request</Card.Title>
 			</Card.Header>

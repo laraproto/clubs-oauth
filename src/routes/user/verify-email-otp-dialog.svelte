@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { onMount, untrack } from 'svelte';
+	import { fromAction } from 'svelte/attachments';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { goto } from '$app/navigation';
 
@@ -58,7 +59,7 @@
 	}}
 >
 	<Dialog.Content>
-		<form use:enhance action="?/verifyEmailOTP" method="POST">
+		<form {@attach fromAction(enhance)} action="?/verifyEmailOTP" method="POST">
 			<Dialog.Header>
 				<Dialog.Title>Email Confirmation</Dialog.Title>
 				<Dialog.Description>

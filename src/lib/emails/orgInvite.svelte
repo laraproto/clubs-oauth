@@ -18,9 +18,9 @@
 	let {
 		origin = 'http://localhost:5173',
 		link = origin,
-		organization,
-		inviter,
-		expiration
+		organization = 'SAMPLE EMAIL!!',
+		inviter = 'SAMPLE EMAIL!!',
+		expiration = dayjs().add(3, 'day').toDate()
 	}: {
 		link: string;
 		origin: string;

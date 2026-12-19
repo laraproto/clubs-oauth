@@ -1,73 +1,73 @@
 {
-  "skills": {
-    "better-auth-best-practices": {
-      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
-      "computedHash": "2773c3687f2cf96d659049ebf2d8c86058a33541b09360712df0dc6b1404c403",
-      "skillPath": "better-auth/best-practices/SKILL.md",
-      "source": "better-auth/skills",
-      "sourceType": "github"
-    },
-    "better-auth-security-best-practices": {
-      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
-      "computedHash": "36e9710eaa13c61c00bec00a4902fdc6ed829e6de13127238ae57494e93c1d9d",
-      "skillPath": "security/SKILL.md",
-      "source": "better-auth/skills",
-      "sourceType": "github"
-    },
-    "create-auth": {
-      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
-      "computedHash": "6f68253a5ab812aa8c9b70c57609aca763093a594e3b07163142e0fa7d64904a",
-      "skillPath": "better-auth/create-auth/SKILL.md",
-      "source": "better-auth/skills",
-      "sourceType": "github"
-    },
-    "drizzle": {
-      "computedHash": "8b15ab0cab70900d89171078b22f4c20398c7fe51fc7bfee9caa297791a2603d",
-      "source": "./node_modules/drizzle-kit/skills",
-      "sourceType": "local"
-    },
-    "drizzle-generate": {
-      "computedHash": "9f1f1322cb0a59294b270425089c23b14c4598c62ebf50063cc23cf9c0cc7ecb",
-      "source": "./node_modules/drizzle-kit/skills",
-      "sourceType": "local"
-    },
-    "drizzle-hints": {
-      "computedHash": "47a58f2fd78deee52f90242f0d6804554bc8f3045aca79ca1e6e9f5ce62a0ff0",
-      "source": "./node_modules/drizzle-kit/skills",
-      "sourceType": "local"
-    },
-    "drizzle-migrations": {
-      "computedHash": "54badcbbb3c8e954f2f5cd41bea1151d0fca46904958ee1b727fff81240353d2",
-      "source": "./node_modules/drizzle-kit/skills",
-      "sourceType": "local"
-    },
-    "drizzle-output-modes": {
-      "computedHash": "9a1641e572e02a63ed0a6bfcb027ce2aa11718f26aff92475eb7b205dd379dae",
-      "source": "./node_modules/drizzle-kit/skills",
-      "sourceType": "local"
-    },
-    "drizzle-pull": {
-      "computedHash": "fdfe8458168080d4d55ef1246ff533a6842b635168edc93e96836d18e8f9879a",
-      "source": "./node_modules/drizzle-kit/skills",
-      "sourceType": "local"
-    },
-    "drizzle-push": {
-      "computedHash": "7b3d9e2b02792c2075ed9e8ea9ae6785844b9271da6ba3aa379ef67f34fda0b8",
-      "source": "./node_modules/drizzle-kit/skills",
-      "sourceType": "local"
-    },
-    "drizzle-responses-and-errors": {
-      "computedHash": "464c1400d02c7d0f79742c337d7d87f5b40cfe24a80a7a24aca429edffd4aab3",
-      "source": "./node_modules/drizzle-kit/skills",
-      "sourceType": "local"
-    },
-    "shadcn-svelte": {
-      "commit": "bca34ee5996de4a66df8be376961b09a1d95cdb2",
-      "computedHash": "22a09d8fa8f7278d23467b167aed562b24810e1fee34da9cb2955375f8613cbf",
-      "skillPath": "skills/shadcn-svelte/SKILL.md",
-      "source": "huntabyte/shadcn-svelte",
-      "sourceType": "github"
-    }
-  },
-  "version": 2
+	"skills": {
+		"better-auth-best-practices": {
+			"commit": "20c9e88a5c007461a703f1c213572b073196113e",
+			"computedHash": "2773c3687f2cf96d659049ebf2d8c86058a33541b09360712df0dc6b1404c403",
+			"skillPath": "better-auth/best-practices/SKILL.md",
+			"source": "better-auth/skills",
+			"sourceType": "github"
+		},
+		"better-auth-security-best-practices": {
+			"commit": "20c9e88a5c007461a703f1c213572b073196113e",
+			"computedHash": "36e9710eaa13c61c00bec00a4902fdc6ed829e6de13127238ae57494e93c1d9d",
+			"skillPath": "security/SKILL.md",
+			"source": "better-auth/skills",
+			"sourceType": "github"
+		},
+		"create-auth": {
+			"commit": "20c9e88a5c007461a703f1c213572b073196113e",
+			"computedHash": "6f68253a5ab812aa8c9b70c57609aca763093a594e3b07163142e0fa7d64904a",
+			"skillPath": "better-auth/create-auth/SKILL.md",
+			"source": "better-auth/skills",
+			"sourceType": "github"
+		},
+		"drizzle": {
+			"computedHash": "8b15ab0cab70900d89171078b22f4c20398c7fe51fc7bfee9caa297791a2603d",
+			"source": "./node_modules/drizzle-kit/skills",
+			"sourceType": "local"
+		},
+		"drizzle-generate": {
+			"computedHash": "9f1f1322cb0a59294b270425089c23b14c4598c62ebf50063cc23cf9c0cc7ecb",
+			"source": "./node_modules/drizzle-kit/skills",
+			"sourceType": "local"
+		},
+		"drizzle-hints": {
+			"computedHash": "47a58f2fd78deee52f90242f0d6804554bc8f3045aca79ca1e6e9f5ce62a0ff0",
+			"source": "./node_modules/drizzle-kit/skills",
+			"sourceType": "local"
+		},
+		"drizzle-migrations": {
+			"computedHash": "54badcbbb3c8e954f2f5cd41bea1151d0fca46904958ee1b727fff81240353d2",
+			"source": "./node_modules/drizzle-kit/skills",
+			"sourceType": "local"
+		},
+		"drizzle-output-modes": {
+			"computedHash": "9a1641e572e02a63ed0a6bfcb027ce2aa11718f26aff92475eb7b205dd379dae",
+			"source": "./node_modules/drizzle-kit/skills",
+			"sourceType": "local"
+		},
+		"drizzle-pull": {
+			"computedHash": "fdfe8458168080d4d55ef1246ff533a6842b635168edc93e96836d18e8f9879a",
+			"source": "./node_modules/drizzle-kit/skills",
+			"sourceType": "local"
+		},
+		"drizzle-push": {
+			"computedHash": "7b3d9e2b02792c2075ed9e8ea9ae6785844b9271da6ba3aa379ef67f34fda0b8",
+			"source": "./node_modules/drizzle-kit/skills",
+			"sourceType": "local"
+		},
+		"drizzle-responses-and-errors": {
+			"computedHash": "464c1400d02c7d0f79742c337d7d87f5b40cfe24a80a7a24aca429edffd4aab3",
+			"source": "./node_modules/drizzle-kit/skills",
+			"sourceType": "local"
+		},
+		"shadcn-svelte": {
+			"commit": "bca34ee5996de4a66df8be376961b09a1d95cdb2",
+			"computedHash": "22a09d8fa8f7278d23467b167aed562b24810e1fee34da9cb2955375f8613cbf",
+			"skillPath": "skills/shadcn-svelte/SKILL.md",
+			"source": "huntabyte/shadcn-svelte",
+			"sourceType": "github"
+		}
+	},
+	"version": 2
 }

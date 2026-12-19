@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Lists installed UI component barrels that no showcase source imports.
 // Usage: node showcase-coverage.mjs <ui-dir> <showcase-dir...>
-import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { basename, extname, join, relative, resolve, sep } from "node:path";
+import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { basename, extname, join, relative, resolve, sep } from 'node:path';
 
 const [uiArg, ...roots] = process.argv.slice(2);
 
 if (!uiArg || roots.length === 0) {
-	console.error("Usage: node showcase-coverage.mjs <ui-dir> <showcase-dir...>");
+	console.error('Usage: node showcase-coverage.mjs <ui-dir> <showcase-dir...>');
 	process.exit(1);
 }
 
@@ -22,15 +22,15 @@ const components = readdirSync(uiDir, { withFileTypes: true })
 	.sort();
 
 const visited = new Set();
-const ignored = new Set(["node_modules", ".git", ".svelte-kit", "dist", "build"]);
+const ignored = new Set(['node_modules', '.git', '.svelte-kit', 'dist', 'build']);
 const imports = new Set();
 
 function walk(path) {
 	const canonical = realpathSync(path);
 	const fromUi = relative(uiDir, canonical);
 	if (
-		fromUi === "" ||
-		(!fromUi.startsWith(`..${sep}`) && fromUi !== ".." && !fromUi.startsWith(sep)) ||
+		fromUi === '' ||
+		(!fromUi.startsWith(`..${sep}`) && fromUi !== '..' && !fromUi.startsWith(sep)) ||
 		visited.has(canonical)
 	) {
 		return;
@@ -45,7 +45,7 @@ function walk(path) {
 	}
 	if (!/\.(svelte|[cm]?[jt]sx?)$/.test(extname(canonical))) return;
 
-	const source = readFileSync(canonical, "utf8");
+	const source = readFileSync(canonical, 'utf8');
 	// Match static imports/re-exports and literal dynamic imports, including
 	// multiline named imports and Svelte script blocks.
 	const pattern =
@@ -58,7 +58,7 @@ for (const root of roots) walk(resolve(root));
 const missing = components.filter(
 	(name) =>
 		![...imports].some((specifier) => {
-			const parts = specifier.replaceAll("\\", "/").split("/");
+			const parts = specifier.replaceAll('\\', '/').split('/');
 			return (
 				parts.at(-1) === name ||
 				(parts.at(-2) === name &&
@@ -69,6 +69,6 @@ const missing = components.filter(
 
 console.log(`${components.length - missing.length}/${components.length} components imported.`);
 if (missing.length > 0) {
-	console.log(`Missing: ${missing.join(", ")}`);
+	console.log(`Missing: ${missing.join(', ')}`);
 	process.exit(1);
 }

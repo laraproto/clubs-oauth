@@ -2,7 +2,7 @@
 name: drizzle-pull
 description: Introspect an existing database into a Drizzle schema — the reverse of generate and push, which drive a database from a schema. Load whenever the task is to generate a Drizzle schema from a live database, reverse-engineer or import an existing database, or decode the result manifest or a connect/introspect failure from a pull.
 metadata:
-  version: "1.0.0"
+  version: '1.0.0'
 ---
 
 # Drizzle pull
@@ -34,9 +34,9 @@ Minimal example — `drizzle.config.ts` carries the credentials, the CLI invocat
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
-  dialect: 'postgresql',
-  out: './drizzle',
-  dbCredentials: { url: process.env.DATABASE_URL! },
+	dialect: 'postgresql',
+	out: './drizzle',
+	dbCredentials: { url: process.env.DATABASE_URL! }
 });
 ```
 
@@ -53,22 +53,22 @@ The process exits with the code that matches `status` (`0` for ok, `1` for error
 import { pull } from 'drizzle-kit';
 
 const response = await pull({
-  dialect: 'postgresql',
-  out: './drizzle',
-  url: process.env.DATABASE_URL!,
+	dialect: 'postgresql',
+	out: './drizzle',
+	url: process.env.DATABASE_URL!
 });
 
 if (response.status === 'ok') {
-  // introspection succeeded; the manifest names the written files:
-  //   response.schemaPath    — always present
-  //   response.snapshotPath  — always present
-  //   response.relationsPath — present except mssql (no relations file)
-  //   response.migrationPath — present only when called with init: true
+	// introspection succeeded; the manifest names the written files:
+	//   response.schemaPath    — always present
+	//   response.snapshotPath  — always present
+	//   response.relationsPath — present except mssql (no relations file)
+	//   response.migrationPath — present only when called with init: true
 } else {
-  // response.status === 'error'
-  // response.error.code identifies the failure, e.g. database_driver_error
-  // (connect/introspect/init failures are credential-redacted) — decode it
-  // with the drizzle-responses-and-errors skill
+	// response.status === 'error'
+	// response.error.code identifies the failure, e.g. database_driver_error
+	// (connect/introspect/init failures are credential-redacted) — decode it
+	// with the drizzle-responses-and-errors skill
 }
 ```
 
@@ -94,7 +94,15 @@ So the manifest is `{ schemaPath, snapshotPath, relationsPath?, migrationPath? }
 The `'error'` envelope, when the driver cannot connect or introspection fails:
 
 ```json
-{ "status": "error", "error": { "code": "database_driver_error", "database": "postgresql", "packages": ["pg", "postgres"], "note": "<optional connection hint>" } }
+{
+	"status": "error",
+	"error": {
+		"code": "database_driver_error",
+		"database": "postgresql",
+		"packages": ["pg", "postgres"],
+		"note": "<optional connection hint>"
+	}
+}
 ```
 
 `database_driver_error` carries only `database`, `packages`, and an optional `note` — the connection string, sql, and params are deliberately kept out of the envelope, so no credential substring ever reaches stdout. The `drizzle-responses-and-errors` skill decodes this and the other error codes. Example payloads here use placeholder paths and dialects only — never a real connection string, url, or password.

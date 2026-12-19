@@ -6,6 +6,10 @@ import { auth } from '#lib/server/auth';
 import { eq } from 'drizzle-orm';
 import { setFlash } from 'sveltekit-flash-message/server';
 import { APIError } from 'better-auth';
+import { SMTP_FROM, ORIGIN } from '$app/env/private';
+import transporter from './server/mail';
+import render from './emails';
+import { resolve } from '$app/paths';
 
 export const processRequest = command(
 	z.object({
@@ -30,6 +34,17 @@ export const processRequest = command(
 
 			if (!request) {
 				setFlash({ type: 'error', message: 'Application request not found' }, event.cookies);
+				return false;
+			}
+
+			const user = await db.query.user.findFirst({
+				where: {
+					id: request.userId
+				}
+			});
+
+			if (!user) {
+				setFlash({ type: 'error', message: 'User not found' }, event.cookies);
 				return false;
 			}
 
@@ -135,6 +150,20 @@ export const processRequest = command(
 					process_reason: app.reason ?? null
 				})
 				.where(eq(schema.applicationRequests.id, app.id));
+
+			const OtpEmail = await import('#lib/emails/applicationApproved.svelte');
+			void transporter.sendMail({
+				from: SMTP_FROM,
+				to: user.email,
+				subject: 'Application Approved',
+				html: await render(OtpEmail.default, {
+					props: {
+						link: resolve(`/developer/admin/applications/[app]`, { app: app.id }),
+						origin: ORIGIN,
+						reason: app.reason ?? null
+					}
+				})
+			});
 
 			setFlash(
 				{

@@ -1,12 +1,12 @@
 <script lang="ts" generics="Row extends string">
-	import { cn } from "$lib/utils.js";
-	import type { Snippet } from "svelte";
+	import { cn } from '$lib/utils.js';
+	import type { Snippet } from 'svelte';
 
 	let {
 		rows,
-		states = ["default", "hover", "focus", "active", "disabled"],
+		states = ['default', 'hover', 'focus', 'active', 'disabled'],
 		render,
-		class: className,
+		class: className
 	}: {
 		rows: readonly Row[];
 		states?: readonly string[];
@@ -15,7 +15,7 @@
 	} = $props();
 </script>
 
-<div class={cn("w-full overflow-x-auto", className)}>
+<div class={cn('w-full overflow-x-auto', className)}>
 	<table class="w-full border-separate border-spacing-x-2 border-spacing-y-3">
 		<thead>
 			<tr>

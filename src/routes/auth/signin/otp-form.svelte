@@ -13,6 +13,7 @@
 	import { cn, type WithElementRef } from '#lib/utils';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { onMount, untrack } from 'svelte';
+	import { fromAction } from 'svelte/attachments';
 	import Head from '#lib/components/head.svelte';
 	import { page } from '$app/state';
 
@@ -54,7 +55,7 @@
 	bind:this={ref}
 	action={`?/otp&${page.url.searchParams.toString()}`}
 	method="POST"
-	use:enhance
+	{@attach fromAction(enhance)}
 	{...restProps}
 >
 	<FieldGroup>

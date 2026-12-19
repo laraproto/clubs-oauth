@@ -2,7 +2,7 @@
 name: drizzle-responses-and-errors
 description: Decode the drizzle-kit response JSON envelope, error codes, and exit codes — from the CLI `--output json` output or any drizzle-kit SDK return value. Load whenever drizzle-kit output contains a non-zero exit, an error code (`config_validation_error`, `database_driver_error`, `invalid_hints`, `unsupported_schema_change`, etc.), or any drizzle-kit JSON response needs parsing or inspection.
 metadata:
-  version: "1.0.0"
+  version: '1.0.0'
 ---
 
 # Drizzle responses and errors
@@ -43,24 +43,24 @@ Exit code is the canonical second signal — agents spawning the CLI can branch 
 
 The canonical subset surfacing from `generate` and `push`. `code` is the discriminator; `meta` keys are listed alongside.
 
-| code                                | when                                                                                | meta keys                                                       |
-| ----------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `invalid_hints`                     | hints payload could not be loaded, parsed, validated, or matched to the diff        | `source: 'file'\|'inline'`, `path?`, `issues?`, `kind?`, `from?` |
-| `unsupported_schema_change`         | the diff would emit DDL the target dialect cannot execute (see variants below)      | `kind`, plus per-variant keys                                   |
-| `check_error`                       | `check` found a snapshot-integrity problem or unreported branch conflicts (see below) | `kind: 'unsupported'\|'malformed'\|'non_latest'\|'conflicts'`, `snapshot?`, `conflicts?`, `details?` |
-| `query_error`                       | runtime SQL against the live DB threw                                               | `sql`, `params`                                                 |
-| `internal_error`                    | uncaught exception escaped the run boundary — likely a bug to report                | `message`                                                       |
-| `config_validation_error`           | `drizzle.config.ts` failed shape validation                                         | `issues?` (zod-style records)                                   |
-| `config_file_not_found_error`       | config path did not resolve to a file                                               | `path`                                                          |
-| `schema_files_not_found_error`      | schema glob(s) matched zero files                                                   | `paths`                                                         |
-| `missing_required_params_error`     | a required CLI flag or config field was absent                                      | `params`                                                        |
-| `ambiguous_params_error`            | a flag conflicts with a `defineConfig` field (or two flags collide)                 | `command`, `configOption`                                       |
-| `unsupported_command_dialect_error` | the requested command isn't valid for the chosen dialect                            | `command`, `dialect?`                                           |
-| `config_connection_error`           | `dbCredentials` shape doesn't match the chosen driver                               | `driver`, `params`, `command?`                                  |
-| `database_driver_error`             | driver-specific connect failure — usually a missing or version-mismatched package; also arises from `pull`'s connect/introspect span and its `--init` migrate span | `database`, `packages`, `note?`                                 |
-| `orm_version_error`                 | `drizzle-orm` is missing, too old, or `drizzle-kit` itself is outdated              | `kind: 'orm_missing'\|'orm_too_old'\|'kit_outdated'`            |
-| `required_packages_error`           | one or more dialect driver packages need installing                                 | `packages`                                                      |
-| `migrations_outdated_error`         | migrations folder format is outdated and needs upgrading                            | `out`                                                           |
+| code                                | when                                                                                                                                                               | meta keys                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `invalid_hints`                     | hints payload could not be loaded, parsed, validated, or matched to the diff                                                                                       | `source: 'file'\|'inline'`, `path?`, `issues?`, `kind?`, `from?`                                     |
+| `unsupported_schema_change`         | the diff would emit DDL the target dialect cannot execute (see variants below)                                                                                     | `kind`, plus per-variant keys                                                                        |
+| `check_error`                       | `check` found a snapshot-integrity problem or unreported branch conflicts (see below)                                                                              | `kind: 'unsupported'\|'malformed'\|'non_latest'\|'conflicts'`, `snapshot?`, `conflicts?`, `details?` |
+| `query_error`                       | runtime SQL against the live DB threw                                                                                                                              | `sql`, `params`                                                                                      |
+| `internal_error`                    | uncaught exception escaped the run boundary — likely a bug to report                                                                                               | `message`                                                                                            |
+| `config_validation_error`           | `drizzle.config.ts` failed shape validation                                                                                                                        | `issues?` (zod-style records)                                                                        |
+| `config_file_not_found_error`       | config path did not resolve to a file                                                                                                                              | `path`                                                                                               |
+| `schema_files_not_found_error`      | schema glob(s) matched zero files                                                                                                                                  | `paths`                                                                                              |
+| `missing_required_params_error`     | a required CLI flag or config field was absent                                                                                                                     | `params`                                                                                             |
+| `ambiguous_params_error`            | a flag conflicts with a `defineConfig` field (or two flags collide)                                                                                                | `command`, `configOption`                                                                            |
+| `unsupported_command_dialect_error` | the requested command isn't valid for the chosen dialect                                                                                                           | `command`, `dialect?`                                                                                |
+| `config_connection_error`           | `dbCredentials` shape doesn't match the chosen driver                                                                                                              | `driver`, `params`, `command?`                                                                       |
+| `database_driver_error`             | driver-specific connect failure — usually a missing or version-mismatched package; also arises from `pull`'s connect/introspect span and its `--init` migrate span | `database`, `packages`, `note?`                                                                      |
+| `orm_version_error`                 | `drizzle-orm` is missing, too old, or `drizzle-kit` itself is outdated                                                                                             | `kind: 'orm_missing'\|'orm_too_old'\|'kit_outdated'`                                                 |
+| `required_packages_error`           | one or more dialect driver packages need installing                                                                                                                | `packages`                                                                                           |
+| `migrations_outdated_error`         | migrations folder format is outdated and needs upgrading                                                                                                           | `out`                                                                                                |
 
 Ordering above is roughly most-likely-first from `generate` / `push`. Other codes can surface (see the live `drizzle-kit` source); the table covers the curated subset relevant to the day-to-day workflow.
 
@@ -68,12 +68,12 @@ Ordering above is roughly most-likely-first from `generate` / `push`. Other code
 
 `unsupported_schema_change` is a discriminated meta union — `meta.kind` selects the variant.
 
-| meta.kind                            | dialect(s)         | meta keys                                                       |
-| ------------------------------------ | ------------------ | --------------------------------------------------------------- |
-| `drop_pk_dependency`                 | mysql, singlestore | `kind`, `table`, `columns`, `blocking_fks`                      |
-| `fk_target_not_unique`               | mysql, singlestore | `kind`, `table`, `columns`, `table_to`, `columns_to`            |
-| `rename_blocked_by_check_constraint` | mssql              | `kind`, `schema`, `table`, `from`, `to`                         |
-| `rename_schema_unsupported`          | mssql              | `kind`, `from`, `to`, `dialect: 'mssql'`                        |
+| meta.kind                            | dialect(s)         | meta keys                                            |
+| ------------------------------------ | ------------------ | ---------------------------------------------------- |
+| `drop_pk_dependency`                 | mysql, singlestore | `kind`, `table`, `columns`, `blocking_fks`           |
+| `fk_target_not_unique`               | mysql, singlestore | `kind`, `table`, `columns`, `table_to`, `columns_to` |
+| `rename_blocked_by_check_constraint` | mssql              | `kind`, `schema`, `table`, `from`, `to`              |
+| `rename_schema_unsupported`          | mssql              | `kind`, `from`, `to`, `dialect: 'mssql'`             |
 
 When fired:
 
@@ -86,11 +86,11 @@ When fired:
 
 `check_error` surfaces from the `check()` SDK export and `drizzle-kit check`, returning the envelope on integrity or conflict failures exactly as the CLI does. It also surfaces from `generate` / `migrate` when their pre-flight migrations-folder gate fails. It exits with code 1 and carries a `kind` discriminator.
 
-| meta.kind     | meta keys                | when fired                                                              |
-| ------------- | ------------------------ | ---------------------------------------------------------------------- |
-| `unsupported` | `kind`, `snapshot`       | a snapshot was written by a newer drizzle-kit and cannot be read       |
-| `malformed`   | `kind`, `snapshot`       | a snapshot could not be parsed                                         |
-| `non_latest`  | `kind`, `snapshot`       | a snapshot is not at the latest internal version and must be upgraded  |
+| meta.kind     | meta keys                      | when fired                                                                          |
+| ------------- | ------------------------------ | ----------------------------------------------------------------------------------- |
+| `unsupported` | `kind`, `snapshot`             | a snapshot was written by a newer drizzle-kit and cannot be read                    |
+| `malformed`   | `kind`, `snapshot`             | a snapshot could not be parsed                                                      |
+| `non_latest`  | `kind`, `snapshot`             | a snapshot is not at the latest internal version and must be upgraded               |
 | `conflicts`   | `kind`, `conflicts`, `details` | branches in the migrations folder do not commute (run without `--ignore-conflicts`) |
 
 For the integrity kinds, `snapshot` names the offending file. For `conflicts`, `conflicts` is the count and `details` is an array of length `conflicts`; each entry is `{ parentId, parentPath?, branches }` where `branches` is always a two-element array of `{ leafId, leafPath, statementDescription }` describing the two diverging branches off the common parent. `leafId` / `leafPath` are `null` when a branch chain is empty.
@@ -102,32 +102,36 @@ Narrow on `status` and then on `error.code`:
 ```typescript
 import { generate } from 'drizzle-kit';
 
-const response = await generate({ dialect: 'postgresql', schema: './src/db/schema.ts', out: './drizzle' });
+const response = await generate({
+	dialect: 'postgresql',
+	schema: './src/db/schema.ts',
+	out: './drizzle'
+});
 
 switch (response.status) {
-  case 'ok':
-    // response.dialect is present; response.migration_path when not in explain mode
-    break;
-  case 'no_changes':
-    // response.dialect is present; nothing to do
-    break;
-  case 'missing_hints':
-    // response.unresolved holds the items to resolve (see drizzle-hints)
-    break;
-  case 'error':
-    switch (response.error.code) {
-      case 'config_file_not_found_error':
-        // response.error.path
-        break;
-      case 'invalid_hints':
-        // response.error.source, response.error.issues, etc.
-        break;
-      case 'check_error':
-        // migrations-folder pre-flight gate failed; response.error.kind, response.error.snapshot / conflicts / details
-        break;
-      // ...other codes from the table above
-    }
-    break;
+	case 'ok':
+		// response.dialect is present; response.migration_path when not in explain mode
+		break;
+	case 'no_changes':
+		// response.dialect is present; nothing to do
+		break;
+	case 'missing_hints':
+		// response.unresolved holds the items to resolve (see drizzle-hints)
+		break;
+	case 'error':
+		switch (response.error.code) {
+			case 'config_file_not_found_error':
+				// response.error.path
+				break;
+			case 'invalid_hints':
+				// response.error.source, response.error.issues, etc.
+				break;
+			case 'check_error':
+				// migrations-folder pre-flight gate failed; response.error.kind, response.error.snapshot / conflicts / details
+				break;
+			// ...other codes from the table above
+		}
+		break;
 }
 ```
 

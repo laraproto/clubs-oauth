@@ -11,13 +11,13 @@
 	import { cn, type WithElementRef } from '#lib/utils';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
+	import { fromAction } from 'svelte/attachments';
 	import { goto } from '$app/navigation';
 
 	let {
 		ref = $bindable(null),
 		class: className,
 		form: initialForm,
-		// eslint-disable-next-line no-useless-assignment
 		email = $bindable(''),
 		disabled = false,
 		...restProps
@@ -66,7 +66,7 @@
 	bind:this={ref}
 	action="?/changeEmail"
 	method="POST"
-	use:enhance
+	{@attach fromAction(enhance)}
 	{...restProps}
 >
 	<FieldGroup>

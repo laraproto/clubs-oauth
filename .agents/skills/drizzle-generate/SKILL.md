@@ -2,7 +2,7 @@
 name: drizzle-generate
 description: Create a new drizzle migration SQL file by diffing the schema against the latest snapshot. Load before running `drizzle-kit generate` or calling the `generate(...)` SDK, after any Drizzle schema edit when the next step is producing migration SQL, or when the task is to generate, scaffold, or make a new migration.
 metadata:
-  version: "1.0.0"
+  version: '1.0.0'
 ---
 
 # Drizzle generate
@@ -41,19 +41,19 @@ The process exits with the code that matches `status` (see Response envelope bel
 import { generate } from 'drizzle-kit';
 
 const response = await generate({
-  dialect: 'postgresql',
-  schema: './src/db/schema.ts',
-  out: './drizzle',
+	dialect: 'postgresql',
+	schema: './src/db/schema.ts',
+	out: './drizzle'
 });
 
 if (response.status === 'ok') {
-  // response.migration_path is the path to the new SQL file
+	// response.migration_path is the path to the new SQL file
 } else if (response.status === 'no_changes') {
-  // schema matches the most recent migration — nothing was written
+	// schema matches the most recent migration — nothing was written
 } else if (response.status === 'missing_hints') {
-  // response.unresolved lists ambiguities — see the drizzle-hints skill
+	// response.unresolved lists ambiguities — see the drizzle-hints skill
 } else if (response.status === 'error') {
-  // response.error.code identifies the failure — see drizzle-responses-and-errors
+	// response.error.code identifies the failure — see drizzle-responses-and-errors
 }
 ```
 

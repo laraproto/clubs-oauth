@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { cn } from "$lib/utils.js";
+	import { cn } from '$lib/utils.js';
 
 	let {
 		name,
 		background,
 		foreground,
-		class: className,
+		class: className
 	}: {
 		name: string;
 		background: string;
@@ -19,10 +19,10 @@
 
 	// Resolve CSS colors (including oklch and color-mix) to sRGB in the browser.
 	// Composite translucent colors over their backdrop.
-	function toRgb(color: string, backdrop = "#fff"): Rgb | null {
-		const canvas = document.createElement("canvas");
+	function toRgb(color: string, backdrop = '#fff'): Rgb | null {
+		const canvas = document.createElement('canvas');
 		canvas.width = canvas.height = 1;
-		const context = canvas.getContext("2d", { willReadFrequently: true });
+		const context = canvas.getContext('2d', { willReadFrequently: true });
 		if (!context) return null;
 		context.fillStyle = backdrop;
 		context.fillRect(0, 0, 1, 1);
@@ -33,7 +33,7 @@
 	}
 
 	function toHex(rgb: Rgb) {
-		return `#${rgb.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+		return `#${rgb.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
 	}
 
 	function luminance(rgb: Rgb) {
@@ -63,7 +63,7 @@
 
 		const measure = () => {
 			const style = getComputedStyle(element);
-			let backdrop = "#fff";
+			let backdrop = '#fff';
 			for (const ancestor of [...ancestors].reverse()) {
 				const rgb = toRgb(getComputedStyle(ancestor).backgroundColor, backdrop);
 				if (rgb) backdrop = toHex(rgb);
@@ -83,18 +83,18 @@
 
 	const level = $derived(
 		!info
-			? ""
+			? ''
 			: info.ratio >= 7
-				? "AAA"
+				? 'AAA'
 				: info.ratio >= 4.5
-					? "AA"
+					? 'AA'
 					: info.ratio >= 3
-						? "AA Large"
-						: "Fail"
+						? 'AA Large'
+						: 'Fail'
 	);
 </script>
 
-<div class={cn("flex flex-col overflow-hidden rounded-xl border", className)}>
+<div class={cn('flex flex-col overflow-hidden rounded-xl border', className)}>
 	<div
 		bind:this={element}
 		style:background-color={`var(--${background})`}

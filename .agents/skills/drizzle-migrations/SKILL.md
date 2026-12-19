@@ -2,7 +2,7 @@
 name: drizzle-migrations
 description: Orient to the drizzle-kit migration workflow — `defineConfig`, `generate` vs `push`, and per-dialect quirks across postgresql, mysql, sqlite, mssql, cockroach, and singlestore. Load whenever drizzle migrations are being set up or modified, `drizzle.config.ts` is being read or edited, the generate-vs-push choice is being made, or any Drizzle schema file has just been edited.
 metadata:
-  version: "1.0.0"
+  version: '1.0.0'
 ---
 
 # Drizzle migrations
@@ -28,12 +28,12 @@ Minimal example (postgresql):
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
-  dialect: 'postgresql',
-  schema: './src/db/schema.ts',
-  out: './drizzle',
-  dbCredentials: {
-    url: process.env.DATABASE_URL!,
-  },
+	dialect: 'postgresql',
+	schema: './src/db/schema.ts',
+	out: './drizzle',
+	dbCredentials: {
+		url: process.env.DATABASE_URL!
+	}
 });
 ```
 

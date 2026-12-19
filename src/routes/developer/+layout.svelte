@@ -56,14 +56,16 @@
 						class="me-2 data-vertical:h-4 data-vertical:self-auto"
 					/>
 					<Breadcrumb.Root>
-						{@const segments = page.route.id?.split('/').filter(Boolean) || ['admin']}
+						{const segments = $derived(page.route.id?.split('/').filter(Boolean) || ['admin'])}
 						<Breadcrumb.List>
 							{#each segments as segment, index (index)}
-								{@const isLast = index === segments.length - 1}
+								{const isLast = $derived(index === segments.length - 1)}
 								<Breadcrumb.Item class="block">
 									{#if !isLast}
 										{#if slugMap[segment as keyof typeof slugMap]}
-											{@const name = await slugMap[segment as keyof typeof slugMap].getPath()}
+											{const name = $derived(
+												await slugMap[segment as keyof typeof slugMap].getPath()
+											)}
 											<Breadcrumb.Link href={getBreadcrumbHref(segments, index + 1)}>
 												{name}
 											</Breadcrumb.Link>
@@ -74,7 +76,9 @@
 										{/if}
 									{:else}
 										{#if slugMap[segment as keyof typeof slugMap]}
-											{@const name = await slugMap[segment as keyof typeof slugMap].getPath()}
+											{const name = $derived(
+												await slugMap[segment as keyof typeof slugMap].getPath()
+											)}
 											{#if slugMap[segment as keyof typeof slugMap].getList && (await slugMap[segment as keyof typeof slugMap].getList()).length > 1}
 												<DropdownMenu.Root>
 													<DropdownMenu.Trigger class="flex items-center gap-1">

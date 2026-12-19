@@ -10,6 +10,7 @@
 	import { superForm, stringProxy } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
+	import { fromAction } from 'svelte/attachments';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -60,7 +61,7 @@
 	<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 		<div class="flex flex-col gap-4 lg:col-span-1 lg:row-span-1">
 			<Card.Root class="min-h-full">
-				<form action="?/setClub" method="POST" use:enhance>
+				<form action="?/setClub" method="POST" {@attach fromAction(enhance)}>
 					<Card.Header>
 						<Card.Title class="flex flex-row items-center">Set club</Card.Title>
 						<Card.Description>

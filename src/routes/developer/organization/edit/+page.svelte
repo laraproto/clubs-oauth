@@ -7,6 +7,7 @@
 	import { superForm, stringProxy } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
+	import { fromAction } from 'svelte/attachments';
 
 	let { data }: PageProps = $props();
 
@@ -28,7 +29,7 @@
 
 <div class="flex flex-1 items-center justify-center gap-4">
 	<Card.Root class="container w-full flex-1 flex-col">
-		<form method="POST" use:enhance>
+		<form method="POST" {@attach fromAction(enhance)}>
 			<Card.Header class="pb-6">
 				<Card.Title>Edit Organization: {$formData.name}</Card.Title>
 			</Card.Header>

@@ -9,5 +9,6 @@
 			"#lib": ["./src/lib/index.js"]
 		}
 	},
-	"include": ["src", "drizzle.config.ts"]
+	"include": ["src", "drizzle.config.ts"],
+	"exclude": [".agents/**"]
 }

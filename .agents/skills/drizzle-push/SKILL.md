@@ -2,7 +2,7 @@
 name: drizzle-push
 description: Apply drizzle schema changes directly to a live database without writing a migration file. Load before running `drizzle-kit push` or calling the `push(...)` SDK, when syncing a Drizzle schema directly to a live DB (prototyping, dev resets, ephemeral test databases), or when the task is to push, sync, apply, or deploy a schema.
 metadata:
-  version: "1.0.0"
+  version: '1.0.0'
 ---
 
 # Drizzle push
@@ -34,9 +34,9 @@ Minimal example — `drizzle.config.ts` carries the credentials, the CLI invocat
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
-  dialect: 'postgresql',
-  schema: './src/db/schema.ts',
-  dbCredentials: { url: process.env.DATABASE_URL! },
+	dialect: 'postgresql',
+	schema: './src/db/schema.ts',
+	dbCredentials: { url: process.env.DATABASE_URL! }
 });
 ```
 
@@ -53,19 +53,19 @@ The process exits with the code that matches `status` (see Response envelope bel
 import { push } from 'drizzle-kit';
 
 const response = await push({
-  dialect: 'postgresql',
-  schema: './src/db/schema.ts',
-  url: process.env.DATABASE_URL!,
+	dialect: 'postgresql',
+	schema: './src/db/schema.ts',
+	url: process.env.DATABASE_URL!
 });
 
 if (response.status === 'ok') {
-  // schema applied to the live database
+	// schema applied to the live database
 } else if (response.status === 'no_changes') {
-  // live DB already matches the schema — nothing executed
+	// live DB already matches the schema — nothing executed
 } else if (response.status === 'missing_hints') {
-  // response.unresolved lists ambiguities or destructive ops — see the drizzle-hints skill
+	// response.unresolved lists ambiguities or destructive ops — see the drizzle-hints skill
 } else if (response.status === 'error') {
-  // response.error.code identifies the failure — see drizzle-responses-and-errors
+	// response.error.code identifies the failure — see drizzle-responses-and-errors
 }
 ```
 
@@ -151,9 +151,9 @@ SDK equivalent of the happy path:
 import { push } from 'drizzle-kit';
 
 const r = await push({
-  dialect: 'postgresql',
-  schema: './src/db/schema.ts',
-  url: process.env.DATABASE_URL!,
+	dialect: 'postgresql',
+	schema: './src/db/schema.ts',
+	url: process.env.DATABASE_URL!
 });
 if (r.status === 'ok') console.log('applied');
 ```
