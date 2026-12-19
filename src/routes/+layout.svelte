@@ -7,8 +7,30 @@
 	import { toast } from 'svelte-sonner';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import favicon from '#lib/assets/favicon.svg';
+	import { onNavigate } from '$app/navigation';
 
 	let { children } = $props();
+
+	onNavigate((navigation) => {
+		if (navigation.shallow && navigation.type === 'goto') return;
+		if (!document.startViewTransition) return;
+
+		return new Promise((resolve) => {
+			try {
+				document.startViewTransition(async () => {
+					resolve();
+					await navigation.complete;
+				});
+			} catch (e) {
+				if (e instanceof Error && (e.name === 'AbortError' || e.name === 'InvalidStateError')) {
+					// Ignore AbortError
+				} else {
+					throw e;
+				}
+				resolve();
+			}
+		});
+	});
 
 	const flash = getFlash(page);
 
