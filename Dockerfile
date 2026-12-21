@@ -10,6 +10,8 @@ RUN bun run build
 
 FROM gcr.io/distroless/base-debian13
 
+LABEL org.opencontainers.image.title="clubs-oauth"
+LABEL org.opencontainers.image.description="OAuth2 wrapper for Clubapi to allow adding club auth to anything that supports OAuth2."
 LABEL org.opencontainers.image.source="https://git.hackclub.app/laraproto/clubs-oauth"
 LABEL org.opencontainers.image.authors="laraproto <laraproto@proton.me>"
 

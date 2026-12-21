@@ -1,0 +1,39 @@
+version: '3'
+services:
+  db:
+    image: docker.io/postgres:19
+    restart: unless-stopped
+    expose:
+      - 5432
+    environment:
+      POSTGRES_PASSWORD: PASSWORDTHATISNTSECUREIDEALLYSWAPITOUT
+      POSTGRES_USER: root
+      POSTGRES_DB: clubs_oauth
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U root -d clubs_oauth']
+      interval: 1s
+      timeout: 5s
+      retries: 10
+  web:
+    image: git.hackclub.app/laraproto/clubs-oauth:latest
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgres://root:PASSWORDTHATISNTSECUREIDEALLYSWAPITOUT@db:5432/clubs_oauth
+      - APP_SECRET=${APP_SECRET:?Please set the APP_SECRET environment variable}
+      - NODE_ENV=production
+      - PROTOCOL_HEADER=x-forwarded-proto
+      - HOST_HEADER=x-forwarded-host
+      - ORIGIN=${ORIGIN:?Please set the ORIGIN environment variable}
+      - SMTP_HOST=${SMTP_HOST:?Please set the SMTP_HOST environment variable}
+      - SMTP_PORT=${SMTP_PORT:?Please set the SMTP_PORT environment variable}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - SMTP_FROM=${SMTP_FROM:?Please set the SMTP_FROM environment variable}
+      - CLUBS_API_KEY=${CLUBS_API_KEY:?Please set the CLUBS_API_KEY environment variable}
+      - OAUTH_CLIENT_ID=${OAUTH_CLIENT_ID:?Please set the OAUTH_CLIENT_ID environment variable}
+      - OAUTH_CLIENT_SECRET=${OAUTH_CLIENT_SECRET:?Please set the OAUTH_CLIENT_SECRET environment variable}
+      - ADMIN_EMAILS=${ADMIN_EMAILS:?Please set the ADMIN_EMAILS environment variable}
+volumes:
+  pgdata:

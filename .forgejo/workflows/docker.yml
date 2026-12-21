@@ -1,0 +1,52 @@
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+enable-openid-connect: true
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    name: Build and push Docker image
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch JWT
+        id: jwt
+        env:
+          # Step 2: Use the "Audience" value; in this example it
+          # is separated out from the small script below,
+          # but it can be placed inline as well.
+          # Safe to commit to public code -- not confidential.
+          AUD: u:1:a8c8db25-3446-4673-92c4-873cff8d444c
+        # Step 2: HTTP request to Forgejo. This script uses `curl`
+        # and `jq` and assumes they are available, but any HTTP
+        # client can be used.
+        run: |
+          jwt=$( \
+            curl --fail \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUD" \
+            | jq -r ".value" \
+          )
+          # ::add-mask:: tells Forgejo Runner that the JWT
+          # is a secret which should be masked in the logs.
+          echo "::add-mask::$jwt"
+          echo "jwt=$jwt" >> $FORGEJO_OUTPUT
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to container registry
+        uses: docker/login-action@v4
+        with:
+          registry: git.hackclub.app
+          username: ${{ forgejo.actor }}
+          password: ${{ steps.jwt.outputs.jwt }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7
+        with:
+          push: ${{ forgejo.event_name != 'pull_request' }}
+          tags: git.hackclub.app/${{ forgejo.repository }}:${{ forgejo.ref_name }}
