@@ -52,6 +52,16 @@ export const actions = {
 			});
 		}
 
+		if (event.locals.user?.role !== 'admin') {
+			setFlash(
+				{ type: 'error', message: 'You do not have permission to edit this application' },
+				event.cookies
+			);
+			return fail(403, {
+				form
+			});
+		}
+
 		if (!event.params.app) {
 			return fail(400, {
 				form
