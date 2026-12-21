@@ -15,7 +15,7 @@ LABEL org.opencontainers.image.description="OAuth2 wrapper for Clubapi to allow 
 LABEL org.opencontainers.image.source="https://git.hackclub.app/laraproto/clubs-oauth"
 LABEL org.opencontainers.image.authors="laraproto <laraproto@proton.me>"
 
-COPY --from=builder /app/build/server /app/server
+COPY --from=builder /app/apps/web/build/server /app/server
 
 WORKDIR /app
 
