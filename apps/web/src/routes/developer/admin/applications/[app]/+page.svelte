@@ -8,7 +8,7 @@
 	import type { PageProps } from './$types';
 	import { deleteApp, revokeAuthorization, rotateClientSecret } from '#lib/oauth.remote';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
-	import { refreshAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 
 	let { data }: PageProps = $props();
@@ -231,6 +231,7 @@
 		onConfirm={async () => {
 			await deleteApp(data.app?.clientId || '');
 			await refreshAll();
+			await goto(resolve('/developer/admin/applications'));
 			dialogState.deleteApplicationDialogOpen = false;
 		}}
 	/>

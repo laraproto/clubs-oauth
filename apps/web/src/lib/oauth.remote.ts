@@ -126,6 +126,20 @@ export const revokeAuthorization = command(z.string(), async (app) => {
 	}
 
 	if (
+		event.locals.session?.activeOrganizationId !== oauthClient.referenceId &&
+		event.locals.user?.role !== 'admin'
+	) {
+		setFlash(
+			{
+				type: 'error',
+				message: 'Client not found or authorization missing'
+			},
+			event.cookies
+		);
+		return false;
+	}
+
+	if (
 		clientPrivileges &&
 		!(await clientPrivileges({
 			action: 'rotate',
@@ -154,13 +168,23 @@ export const revokeAuthorization = command(z.string(), async (app) => {
 		}
 	});
 
-	if (tokens.length === 0) {
+	const refreshTokens = await db.query.oauthRefreshToken.findMany({
+		where: {
+			clientId: app,
+			revoked: {
+				isNull: true
+			}
+		}
+	});
+
+	if (tokens.length === 0 && refreshTokens.length === 0) {
 		setFlash({ type: 'info', message: 'No access tokens to revoke' }, event.cookies);
 		return false;
 	}
 
 	try {
 		let revokedCount = 0;
+		let revokedRefreshCount = 0;
 		for (const token of tokens) {
 			await db
 				.update(schema.oauthAccessToken)
@@ -170,8 +194,24 @@ export const revokeAuthorization = command(z.string(), async (app) => {
 				})
 				.where(eq(schema.oauthAccessToken.id, token.id));
 		}
+		for (const refreshToken of refreshTokens) {
+			await db
+				.update(schema.oauthRefreshToken)
+				.set({
+					revoked: new Date(),
+					sessionId: null
+				})
+				.where(eq(schema.oauthRefreshToken.id, refreshToken.id));
+		}
 		revokedCount = tokens.length;
-		setFlash({ type: 'info', message: `Revoked ${revokedCount} access tokens` }, event.cookies);
+		revokedRefreshCount = refreshTokens.length;
+		setFlash(
+			{
+				type: 'info',
+				message: `Revoked ${revokedCount} access tokens and ${revokedRefreshCount} refresh tokens`
+			},
+			event.cookies
+		);
 		return revokedCount;
 	} catch (err) {
 		console.error(err);
@@ -198,12 +238,65 @@ export const deleteApp = command(z.string(), async (app) => {
 	}
 
 	try {
+		let originalOrgId: string | undefined = undefined;
+		let partOfOrg = false;
+		let memberId: string | undefined = undefined;
+		if (event.locals.user?.role === 'admin') {
+			originalOrgId = event.locals.session?.activeOrganizationId ?? undefined;
+			try {
+				const result = await auth.api.addMember({
+					body: {
+						userId: event.locals.user?.id ?? '',
+						organizationId: oauthClient.referenceId!,
+						role: 'admin'
+					}
+				});
+				memberId = result.id;
+			} catch (err) {
+				if (err instanceof APIError) {
+					if (err.body?.code === 'USER_IS_ALREADY_A_MEMBER_OF_THIS_ORGANIZATION') {
+						partOfOrg = true;
+					}
+				}
+				// Ignore
+			}
+			await auth.api.setActiveOrganization({
+				body: {
+					organizationId: oauthClient.referenceId
+				},
+				headers: event.request.headers
+			});
+		}
+
 		await auth.api.deleteOAuthClient({
 			body: {
 				client_id: app
 			},
 			headers: event.request.headers
 		});
+
+		if (event.locals.user?.role === 'admin') {
+			await auth.api.setActiveOrganization({
+				body: {
+					organizationId: originalOrgId
+				},
+				headers: event.request.headers
+			});
+			if (!partOfOrg && memberId) {
+				try {
+					await auth.api.removeMember({
+						body: {
+							memberIdOrEmail: memberId,
+							organizationId: oauthClient.referenceId!
+						},
+						headers: event.request.headers
+					});
+				} catch (err) {
+					console.error(err);
+					//Ignore
+				}
+			}
+		}
 
 		return true;
 	} catch (err) {

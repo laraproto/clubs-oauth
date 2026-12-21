@@ -62,7 +62,7 @@ export const auth = betterAuth({
 			config: [
 				{
 					providerId: 'hackclub',
-					clientId: OAUTH_CLIENT_ID,
+					clientId: OAUTH_CLIENT_ID || '',
 					clientSecret: OAUTH_CLIENT_SECRET,
 					discoveryUrl: 'https://auth.hackclub.com/.well-known/openid-configuration',
 					scopes: ['openid', 'profile', 'email', 'slack_id'],
@@ -257,7 +257,12 @@ export const auth = betterAuth({
 
 					// eslint-disable-next-line no-useless-assignment
 					let clubRole: 'member' | 'leader' | 'co-leader' | null = null;
-					if (memberClub && memberClub.club_name && memberClub.club_name.length > 0) {
+					if (
+						!leaderClub.club_name &&
+						memberClub &&
+						memberClub.club_name &&
+						memberClub.club_name.length > 0
+					) {
 						clubRole = 'member';
 					} else if (leaderClub && leaderClub.club_name && leaderClub.club_name.length > 0) {
 						clubRole = leaderClub.role ?? null;
@@ -308,7 +313,12 @@ export const auth = betterAuth({
 
 					// eslint-disable-next-line no-useless-assignment
 					let clubRole: 'member' | 'leader' | 'co-leader' | null = null;
-					if (memberClub && memberClub.club_name && memberClub.club_name.length > 0) {
+					if (
+						!leaderClub.club_name &&
+						memberClub &&
+						memberClub.club_name &&
+						memberClub.club_name.length > 0
+					) {
 						clubRole = 'member';
 					} else if (leaderClub && leaderClub.club_name && leaderClub.club_name.length > 0) {
 						clubRole = leaderClub.role ?? null;
