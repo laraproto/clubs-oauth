@@ -13,7 +13,7 @@ Wrapper around hack club clubs api (would've been better if I could have just us
 
 I may have been a bit too lazy to make a mock api, this project can only really be worked on if you have a clubs api key, I may make one so that ysws reviewers can check it
 
-If you have what's required you just need to set up .env (copied from .env.example), sveltekit will tell you if something's missing, then running it is just
+This project uses turborepo so you will have to set up the .env file in apps/web (copied from .env.example), most stuff should be easily explainable, then running is just
 
 ```sh
 bun i
@@ -29,4 +29,4 @@ bun run dev
 - SMTP Server (hook it up to mailpit reviewers)
 - HCA Client for hca auth, also good for people who aren't in a club but need an oauth app
 
-Steal the .env.example file from here and fill it out with what's required, also download a build from the releases tab
+Steal the .env.example file from here and fill it out with what's required, use either the docker compose file or a release from the releases tab

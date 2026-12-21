@@ -6,6 +6,7 @@ bun.lock
 bun.lockb
 
 # Miscellaneous
-/static/
-/drizzle/
+static/
+drizzle/
 /.agents/
+.svelte-kit/

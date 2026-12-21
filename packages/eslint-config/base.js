@@ -6,9 +6,9 @@ import { defineConfig, globalIgnores, includeIgnoreFile } from 'eslint/config';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 
-const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
+const gitignorePath = path.resolve(import.meta.dirname, '../../.gitignore');
 
-export default defineConfig(
+export const config = defineConfig(
 	includeIgnoreFile(gitignorePath),
 	globalIgnores(['.agents/']),
 	js.configs.recommended,

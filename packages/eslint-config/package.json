@@ -1,0 +1,24 @@
+{
+  "name": "@repo/eslint-config",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./base": "./base.js",
+    "./sveltekit": "./sveltekit.js"
+  },
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/bun": "^1.5.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.77.0"
+  },
+  "peerDependencies": {
+    "typescript": "^6.0.3"
+  }
+}
