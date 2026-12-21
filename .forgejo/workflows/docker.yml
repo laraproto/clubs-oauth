@@ -51,5 +51,5 @@ jobs:
         with:
           push: ${{ forgejo.event_name != 'pull_request' }}
           tags: |
-            git.hackclub.app/${{ forgejo.repository }}:${{ forgejo.ref_name }}
-            git.hackclub.app/${{ forgejo.repository }}:latest
+            git.hackclub.app/${{ forgejo.repository }}:${{ forgejo.event_name == 'workflow_dispatch' && 'canary' || forgejo.ref_name }}
+            ${{ forgejo.event_name != 'workflow_dispatch' && format('git.hackclub.app/{0}:latest', forgejo.repository) || '' }}
