@@ -8,6 +8,7 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { resolve } from '$app/paths';
 import { getApp } from '../../../data.remote';
 import { db } from '#lib/server/db';
+import { withAdminOrgContext } from '#lib/server/admin-org';
 
 export const load = (async ({ params, cookies }) => {
 	const app = await getApp(params.app);
@@ -81,73 +82,22 @@ export const actions = {
 		}
 
 		try {
-			let originalOrgId: string | undefined = undefined;
-			let partOfOrg = false;
-			let memberId: string | undefined = undefined;
-			if (event.locals.user?.role === 'admin') {
-				originalOrgId = event.locals.session?.activeOrganizationId ?? undefined;
-				try {
-					const result = await auth.api.addMember({
-						body: {
-							userId: event.locals.user?.id ?? '',
-							organizationId: oauthClient.referenceId!,
-							role: 'admin'
-						}
-					});
-					memberId = result.id;
-				} catch (err) {
-					if (err instanceof APIError) {
-						if (err.body?.code === 'USER_IS_ALREADY_A_MEMBER_OF_THIS_ORGANIZATION') {
-							partOfOrg = true;
-						}
-					}
-					// Ignore
-				}
-				await auth.api.setActiveOrganization({
+			await withAdminOrgContext(event, oauthClient.referenceId, () =>
+				auth.api.adminUpdateOAuthClient({
 					body: {
-						organizationId: oauthClient.referenceId
+						client_id: event.params.app,
+						update: {
+							client_name: form.data.name,
+							client_uri: form.data.uri ?? undefined,
+							logo_uri: form.data.logo ?? undefined,
+							scope: form.data.scopes,
+							redirect_uris: form.data.redirectUris,
+							skip_consent: form.data.skipConsent
+						}
 					},
 					headers: event.request.headers
-				});
-			}
-
-			await auth.api.adminUpdateOAuthClient({
-				body: {
-					client_id: event.params.app,
-					update: {
-						client_name: form.data.name,
-						client_uri: form.data.uri ?? undefined,
-						logo_uri: form.data.logo ?? undefined,
-						scope: form.data.scopes,
-						redirect_uris: form.data.redirectUris,
-						skip_consent: form.data.skipConsent
-					}
-				},
-				headers: event.request.headers
-			});
-
-			if (event.locals.user?.role === 'admin') {
-				await auth.api.setActiveOrganization({
-					body: {
-						organizationId: originalOrgId
-					},
-					headers: event.request.headers
-				});
-				if (!partOfOrg && memberId) {
-					try {
-						await auth.api.removeMember({
-							body: {
-								memberIdOrEmail: memberId,
-								organizationId: oauthClient.referenceId!
-							},
-							headers: event.request.headers
-						});
-					} catch (err) {
-						console.error(err);
-						//Ignore
-					}
-				}
-			}
+				})
+			);
 		} catch (error) {
 			if (error instanceof APIError) {
 				setFlash(

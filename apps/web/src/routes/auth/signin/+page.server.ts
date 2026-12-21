@@ -6,10 +6,18 @@ import clubApi from '#lib/server/clubs';
 import { APIError } from 'better-auth';
 import { auth } from '#lib/server/auth';
 import { redirect } from '@sveltejs/kit';
+import { safeRedirectPath } from '#lib/server/redirect';
+import { consumeAll } from '#lib/server/rate-limit';
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+
+const tooManyAttempts = (retryAfter: number) =>
+	`Too many attempts, try again in ${retryAfter} second${retryAfter === 1 ? '' : 's'}.`;
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	if (locals.user || locals.session) {
-		return redirect(302, decodeURIComponent(url.searchParams.get('return_to') || '/'));
+		return redirect(302, safeRedirectPath(url.searchParams.get('return_to'), '/'));
 	}
 
 	return {
@@ -25,6 +33,18 @@ export const actions = {
 			return fail(400, {
 				form
 			});
+		}
+
+		// auth.api calls skip better-auth's HTTP rate limiter, so limit here: each send emails a code
+		// and costs two Clubs API calls.
+		const email = form.data.email.toLowerCase();
+		const limit = consumeAll([
+			{ key: `otp-send:email:${email}`, max: 3, windowMs: MINUTE },
+			{ key: `otp-send:email-hour:${email}`, max: 10, windowMs: HOUR },
+			{ key: `otp-send:ip:${event.getClientAddress()}`, max: 20, windowMs: 10 * MINUTE }
+		]);
+		if (!limit.ok) {
+			return setError(form, 'email', tooManyAttempts(limit.retryAfter), { status: 429 });
 		}
 
 		try {
@@ -57,6 +77,15 @@ export const actions = {
 			return fail(400, {
 				form
 			});
+		}
+
+		const email = form.data.email.toLowerCase();
+		const limit = consumeAll([
+			{ key: `otp-verify:email:${email}`, max: 10, windowMs: 10 * MINUTE },
+			{ key: `otp-verify:ip:${event.getClientAddress()}`, max: 30, windowMs: 10 * MINUTE }
+		]);
+		if (!limit.ok) {
+			return setError(form, 'otp', tooManyAttempts(limit.retryAfter), { status: 429 });
 		}
 
 		const params = event.url.searchParams;
@@ -101,7 +130,7 @@ export const actions = {
 			return redirect(303, `/auth/consent?${params.toString()}`);
 		} else {
 			console.log('Redirecting to return_to or /user');
-			return redirect(303, decodeURIComponent(params.get('return_to') || '/user'));
+			return redirect(303, safeRedirectPath(params.get('return_to')));
 		}
 	},
 	hca: async (event) => {
@@ -113,7 +142,7 @@ export const actions = {
 				provider: 'hackclub',
 				callbackURL: params.has('redirect_uri')
 					? `/auth/consent?${params.toString()}`
-					: decodeURIComponent(params.get('return_to') || '/user')
+					: safeRedirectPath(params.get('return_to'))
 			},
 			headers: event.request.headers
 		});

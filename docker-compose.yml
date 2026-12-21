@@ -6,7 +6,7 @@ services:
     expose:
       - 5432
     environment:
-      POSTGRES_PASSWORD: PASSWORDTHATISNTSECUREIDEALLYSWAPITOUT
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set the POSTGRES_PASSWORD environment variable}
       POSTGRES_USER: root
       POSTGRES_DB: clubs_oauth
     volumes:
@@ -20,11 +20,13 @@ services:
     image: git.hackclub.app/laraproto/clubs-oauth:latest
     restart: unless-stopped
     environment:
-      - DATABASE_URL=postgres://root:PASSWORDTHATISNTSECUREIDEALLYSWAPITOUT@db:5432/clubs_oauth
+      - DATABASE_URL=postgres://root:${POSTGRES_PASSWORD}@db:5432/clubs_oauth
       - APP_SECRET=${APP_SECRET:?Please set the APP_SECRET environment variable}
       - NODE_ENV=production
       - PROTOCOL_HEADER=x-forwarded-proto
       - HOST_HEADER=x-forwarded-host
+      - ADDRESS_HEADER=x-forwarded-for
+      - XFF_DEPTH=${XFF_DEPTH:-1}
       - ORIGIN=${ORIGIN:?Please set the ORIGIN environment variable}
       - SMTP_HOST=${SMTP_HOST:?Please set the SMTP_HOST environment variable}
       - SMTP_PORT=${SMTP_PORT:?Please set the SMTP_PORT environment variable}

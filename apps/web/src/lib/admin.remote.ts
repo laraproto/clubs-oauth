@@ -10,6 +10,7 @@ import { SMTP_FROM, ORIGIN } from '$app/env/private';
 import transporter from './server/mail';
 import render from './emails';
 import { resolve } from '$app/paths';
+import { isOrgManager, withAdminOrgContext } from '#lib/server/admin-org';
 
 export const processRequest = command(
 	z.object({
@@ -34,6 +35,14 @@ export const processRequest = command(
 
 			if (!request) {
 				setFlash({ type: 'error', message: 'Application request not found' }, event.cookies);
+				return false;
+			}
+
+			if (request.status !== 'pending') {
+				setFlash(
+					{ type: 'error', message: 'Application request already processed' },
+					event.cookies
+				);
 				return false;
 			}
 
@@ -77,70 +86,29 @@ export const processRequest = command(
 					}
 				});
 				organizationId = newOrg.id;
+			} else if (!organizationId || !(await isOrgManager(request.userId, organizationId))) {
+				setFlash(
+					{
+						type: 'error',
+						message: 'The requester is not an owner or admin of the selected organization'
+					},
+					event.cookies
+				);
+				return false;
 			}
 
-			const originalOrganizationId =
-				(event.locals.session?.activeOrganizationId as string | undefined) ?? undefined;
-			let partOfOrg = false;
-			let memberId: string | undefined = undefined;
-
-			try {
-				const result = await auth.api.addMember({
+			const client = await withAdminOrgContext(event, organizationId, () =>
+				auth.api.adminCreateOAuthClient({
 					body: {
-						userId: event.locals.user?.id ?? '',
-						organizationId: organizationId ?? undefined,
-						role: 'admin'
-					}
-				});
-				memberId = result.id;
-			} catch (err) {
-				if (err instanceof APIError) {
-					if (err.body?.code === 'USER_IS_ALREADY_A_MEMBER_OF_THIS_ORGANIZATION') {
-						partOfOrg = true;
-					}
-				}
-				//Ignore
-			}
-
-			await auth.api.setActiveOrganization({
-				body: {
-					organizationId
-				},
-				headers: event.request.headers
-			});
-
-			await auth.api.adminCreateOAuthClient({
-				body: {
-					client_name: request.name,
-					client_uri: request.uri ?? undefined,
-					logo_uri: request.logo ?? undefined,
-					scope: request.scopes,
-					redirect_uris: request.redirectUris
-				},
-				headers: event.request.headers
-			});
-
-			await auth.api.setActiveOrganization({
-				body: {
-					organizationId: originalOrganizationId ?? null
-				},
-				headers: event.request.headers
-			});
-
-			if (!partOfOrg && memberId) {
-				try {
-					await auth.api.removeMember({
-						body: {
-							memberIdOrEmail: memberId,
-							organizationId: organizationId ?? undefined
-						},
-						headers: event.request.headers
-					});
-				} catch (err) {
-					console.error(err);
-					//Ignore
-				}
-			}
+						client_name: request.name,
+						client_uri: request.uri ?? undefined,
+						logo_uri: request.logo ?? undefined,
+						scope: request.scopes,
+						redirect_uris: request.redirectUris
+					},
+					headers: event.request.headers
+				})
+			);
 
 			await db
 				.update(schema.applicationRequests)
@@ -158,7 +126,7 @@ export const processRequest = command(
 				subject: 'Application Approved',
 				html: await render(OtpEmail.default, {
 					props: {
-						link: resolve(`/developer/admin/applications/[app]`, { app: app.id }),
+						link: resolve(`/developer/applications/[app]`, { app: client.client_id }),
 						origin: ORIGIN,
 						reason: app.reason ?? null
 					}
@@ -175,7 +143,13 @@ export const processRequest = command(
 			return true;
 		} catch (err) {
 			console.error(err);
-			setFlash({ type: 'error', message: 'Unknown error' }, event.cookies);
+			setFlash(
+				{
+					type: 'error',
+					message: err instanceof APIError && err.message ? err.message : 'Unknown error'
+				},
+				event.cookies
+			);
 			return false;
 		}
 	}

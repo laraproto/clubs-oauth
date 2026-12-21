@@ -26,6 +26,7 @@ export const user = pgTable('user', {
 	banExpires: timestamp('ban_expires'),
 	clubRole: text('club_role', { enum: ['member', 'co-leader', 'leader'] }),
 	clubName: text('club_name'),
+	clubOverride: boolean('club_override').default(false).notNull(),
 	slackId: text('slack_id')
 });
 

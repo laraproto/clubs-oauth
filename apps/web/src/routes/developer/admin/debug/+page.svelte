@@ -73,8 +73,8 @@
 							<CircleWarnIcon />
 							<Alert.Title>Warning</Alert.Title>
 							<Alert.Description>
-								Logging in on another device or logging out and back in will reset the club name and
-								role based on what the login flow gets
+								A club set here is kept through sign-in and authorization instead of being looked up
+								from the Clubs API. Clear the club name to go back to your real membership.
 							</Alert.Description>
 						</Alert.Root>
 						<div class="flex items-center gap-2 pt-4">

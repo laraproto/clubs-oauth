@@ -5,6 +5,7 @@ import { redirect, setFlash } from 'sveltekit-flash-message/server';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { db, schema } from '#lib/server/db';
 import { resolve } from '$app/paths';
+import { isOrgManager } from '#lib/server/admin-org';
 
 export const load = (async () => {
 	return {
@@ -23,9 +24,23 @@ export const actions = {
 			});
 		}
 
-		try {
-			const createOrg = form.data.organizationId === 'create';
+		const user = event.locals.user;
+		if (!user) {
+			return fail(401, {
+				form
+			});
+		}
 
+		const createOrg = form.data.organizationId === 'create';
+		if (!createOrg && !(await isOrgManager(user.id, form.data.organizationId))) {
+			return setError(
+				form,
+				'organizationId',
+				'You must be an owner or admin of this organization to request an application for it.'
+			);
+		}
+
+		try {
 			await db.insert(schema.applicationRequests).values({
 				name: form.data.name,
 				uri: form.data.uri,
@@ -36,7 +51,7 @@ export const actions = {
 				reason: form.data.reason,
 				organizationId: createOrg ? null : form.data.organizationId,
 				organizationName: createOrg ? form.data.organizationName : null,
-				userId: event.locals.user!.id
+				userId: user.id
 			});
 		} catch (error) {
 			console.error(error);

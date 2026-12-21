@@ -21,9 +21,14 @@ import { getRequestEvent } from '$app/server';
 import { db } from '#lib/server/db';
 import * as schema from '#lib/server/db/schema';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
-import clubApi from '#lib/server/clubs';
+import { lookupClub } from '#lib/server/clubs';
 import transporter from '#lib/server/mail';
 import render from '../emails';
+
+const adminEmails = new Set((ADMIN_EMAILS ?? []).map((email) => email.toLowerCase()));
+
+/** Whether `email` is listed in `ADMIN_EMAILS` (case-insensitive). */
+export const isAdminEmail = (email: string) => adminEmails.has(email.toLowerCase());
 
 export const clientPrivileges: OAuthOptions['clientPrivileges'] = async ({
 	action,
@@ -73,6 +78,19 @@ export const auth = betterAuth({
 		admin(),
 		organization({
 			allowUserToCreateOrganization: false,
+			organizationHooks: {
+				// oauthClient.referenceId has no foreign key, so deleting an org would leave its clients live but unmanageable.
+				async beforeDeleteOrganization({ organization }) {
+					const client = await db.query.oauthClient.findFirst({
+						where: { referenceId: organization.id }
+					});
+					if (client) {
+						throw new APIError('BAD_REQUEST', {
+							message: "Delete this organization's applications before deleting the organization."
+						});
+					}
+				}
+			},
 			async sendInvitationEmail({ id, email, organization, inviter, invitation }) {
 				const inviteLink = `${ORIGIN}/developer/organization/invite/${id}`;
 
@@ -169,6 +187,13 @@ export const auth = betterAuth({
 				required: false,
 				input: false
 			},
+			// Set by the admin debug page: the stored club is kept and never refreshed from the Clubs API.
+			clubOverride: {
+				type: 'boolean',
+				required: false,
+				input: false,
+				defaultValue: false
+			},
 			slackId: {
 				type: 'string',
 				required: false,
@@ -180,206 +205,129 @@ export const auth = betterAuth({
 		after: createAuthMiddleware(async (ctx) => {
 			switch (true) {
 				case ctx.path.startsWith('/callback'): {
-					if (!ctx.context.newSession) {
-						break;
-					}
-
-					if (!ctx.request) {
+					const newSession = ctx.context.newSession;
+					if (!newSession) {
 						break;
 					}
 
 					const accounts = await ctx.context.internalAdapter.findAccountByUserId(
-						ctx.context.newSession.user.id
+						newSession.user.id
 					);
-
 					const hca = accounts.find((account) => account.providerId === 'hackclub');
-
 					if (!hca) {
 						break;
 					}
 
-					const fetchUserInfoResponse = await fetch('https://auth.hackclub.com/oauth/userinfo', {
-						headers: {
-							Authorization: `Bearer ${hca.accessToken}`
+					// Admin is granted only through a Hack Club Auth login; demotion also happens per request in hooks.server.ts.
+					const update: Record<string, unknown> = {
+						role: isAdminEmail(newSession.user.email) ? 'admin' : 'user'
+					};
+
+					const userInfoResponse = await fetch('https://auth.hackclub.com/oauth/userinfo', {
+						headers: { Authorization: `Bearer ${hca.accessToken}` }
+					});
+
+					if (userInfoResponse.ok) {
+						const userInfo = await userInfoResponse.json();
+						if (typeof userInfo.slack_id === 'string' && userInfo.slack_id.length > 0) {
+							update.slackId = userInfo.slack_id;
+
+							const slackInfoResponse = await fetch(
+								`https://cachet.hackclub.com/users/${encodeURIComponent(userInfo.slack_id)}`
+							);
+							if (slackInfoResponse.ok) {
+								const slackInfo = await slackInfoResponse.json();
+								if (typeof slackInfo.imageUrl === 'string') {
+									update.image = slackInfo.imageUrl;
+								}
+							} else {
+								console.error('Failed to fetch slack info from Cachet.');
+							}
 						}
-					});
-
-					if (!fetchUserInfoResponse.ok) {
-						console.error('Failed to fetch user info from HCA.');
-						break;
-					}
-
-					const userInfo = await fetchUserInfoResponse.json();
-
-					const slackInfoResponse = await fetch(
-						`https://cachet.hackclub.com/users/${userInfo.slack_id}`
-					);
-
-					if (!slackInfoResponse.ok) {
-						console.error('Failed to fetch slack info from Cachet.');
-						break;
-					}
-
-					const slackInfo = await slackInfoResponse.json();
-
-					const isAdmin = ADMIN_EMAILS?.includes(ctx.context.newSession.user.email);
-
-					ctx.context.internalAdapter.updateUser(ctx.context.newSession.user.id, {
-						role: isAdmin ? 'admin' : 'user',
-						slackId: userInfo.slack_id,
-						image: slackInfo.imageUrl
-					});
-
-					const [memberClubOk, memberClubError, memberClub] = await clubApi.get('/member/email', {
-						queryParams: {
-							email: ctx.context.newSession.user.email
-						}
-					});
-
-					const [leaderClubOk, leaderClubError, leaderClub] = await clubApi.get('/leader', {
-						queryParams: {
-							email: ctx.context.newSession.user.email
-						}
-					});
-
-					if (!memberClubOk || !leaderClubOk) {
-						console.error(memberClubError || leaderClubError);
-						break;
-					}
-
-					// shitty ai code
-					const clubName =
-						(memberClub.club_name && memberClub.club_name.length > 0
-							? memberClub.club_name
-							: null) ||
-						(typeof leaderClub === 'object' &&
-						leaderClub !== null &&
-						'club_name' in leaderClub &&
-						leaderClub.club_name!.length > 0
-							? leaderClub.club_name
-							: null);
-
-					// eslint-disable-next-line no-useless-assignment
-					let clubRole: 'member' | 'leader' | 'co-leader' | null = null;
-					if (
-						(!leaderClub || !leaderClub.club_name) &&
-						memberClub &&
-						memberClub.club_name &&
-						memberClub.club_name.length > 0
-					) {
-						clubRole = 'member';
-					} else if (leaderClub && leaderClub.club_name && leaderClub.club_name.length > 0) {
-						clubRole = leaderClub.role ?? null;
 					} else {
-						clubRole = null;
+						console.error('Failed to fetch user info from HCA.');
 					}
 
-					await ctx.context.internalAdapter.updateUser(ctx.context.newSession.user.id, {
-						clubName,
-						clubRole
-					});
+					if (!newSession.user.clubOverride) {
+						const club = await lookupClub(newSession.user.email);
+						if (club.ok) {
+							update.clubName = club.clubName;
+							update.clubRole = club.clubRole;
+						} else {
+							console.error(club.error);
+						}
+					}
 
+					await ctx.context.internalAdapter.updateUser(newSession.user.id, update);
 					break;
 				}
 				case ctx.path.startsWith('/sign-in/email-otp'): {
-					if (!ctx.body.email) {
+					// Only `newSession` exists here: `ctx.context.session` is never set on a sign-in request.
+					const newSession = ctx.context.newSession;
+					if (!newSession || newSession.user.clubOverride) {
 						break;
 					}
 
-					const [memberClubOk, memberClubError, memberClub] = await clubApi.get('/member/email', {
-						queryParams: {
-							email: ctx.body.email
-						}
-					});
-
-					const [leaderClubOk, leaderClubError, leaderClub] = await clubApi.get('/leader', {
-						queryParams: {
-							email: ctx.body.email
-						}
-					});
-
-					if (!memberClubOk || !leaderClubOk) {
-						console.error(memberClubError || leaderClubError);
+					const club = await lookupClub(newSession.user.email);
+					if (!club.ok) {
+						console.error(club.error);
 						break;
 					}
 
-					// shitty ai code
-					const clubName =
-						(memberClub.club_name && memberClub.club_name.length > 0
-							? memberClub.club_name
-							: null) ||
-						(typeof leaderClub === 'object' &&
-						leaderClub !== null &&
-						'club_name' in leaderClub &&
-						leaderClub.club_name!.length > 0
-							? leaderClub.club_name
-							: null);
-
-					// eslint-disable-next-line no-useless-assignment
-					let clubRole: 'member' | 'leader' | 'co-leader' | null = null;
-					if (
-						(!leaderClub || !leaderClub.club_name) &&
-						memberClub &&
-						memberClub.club_name &&
-						memberClub.club_name.length > 0
-					) {
-						clubRole = 'member';
-					} else if (leaderClub && leaderClub.club_name && leaderClub.club_name.length > 0) {
-						clubRole = leaderClub.role ?? null;
-					} else {
-						clubRole = null;
+					await ctx.context.internalAdapter.updateUser(newSession.user.id, {
+						clubName: club.clubName,
+						clubRole: club.clubRole
+					});
+					break;
+				}
+				case ctx.path.startsWith('/email-otp/change-email'): {
+					if (ctx.context.returned instanceof Error) {
+						break;
 					}
 
-					if (ctx.context.newSession?.user.id && ctx.context.session?.user.id) {
-						await ctx.context.internalAdapter.updateUser(
-							ctx.context.newSession?.user.id || ctx.context.session?.user.id,
-							{
-								clubName,
-								clubRole
-							}
-						);
+					const newEmail = ctx.body?.newEmail;
+					if (typeof newEmail !== 'string') {
+						break;
 					}
 
+					const found = await ctx.context.internalAdapter.findUserByEmail(newEmail);
+					// findUserByEmail is typed without additionalFields; the column is still returned.
+					if (!found || (found.user as { clubOverride?: boolean }).clubOverride) {
+						break;
+					}
+
+					const club = await lookupClub(found.user.email);
+					if (!club.ok) {
+						console.error(club.error);
+						break;
+					}
+
+					await ctx.context.internalAdapter.updateUser(found.user.id, {
+						clubName: club.clubName,
+						clubRole: club.clubRole
+					});
 					break;
 				}
 			}
 		}),
 		before: createAuthMiddleware(async (ctx) => {
+			// Note: before-hooks run before the endpoint's session middleware, so `ctx.context.session`
+			// is always null here. Use `getSessionFromCtx(ctx)` to read the session.
 			switch (true) {
 				case ctx.path.startsWith('/email-otp/send-verification-otp'): {
-					if (!ctx.body.email) {
+					if (!ctx.body?.email) {
 						throw new APIError('BAD_REQUEST', { message: 'Email is required.' });
 					}
 
-					const [isMemberOk, isMemberError, isMember] = await clubApi.get('/member/email', {
-						queryParams: {
-							email: ctx.body.email
-						}
-					});
-
-					const [isLeaderOk, isLeaderError, isLeader] = await clubApi.get('/leader', {
-						queryParams: {
-							email: ctx.body.email
-						}
-					});
-
-					if (!isMemberOk || !isLeaderOk) {
-						console.error(isMemberError || isLeaderError);
+					const club = await lookupClub(ctx.body.email);
+					if (!club.ok) {
+						console.error(club.error);
 						throw new APIError('BAD_REQUEST', {
-							message: 'Error checking club membership.',
-							cause: isMemberError || isLeaderError
+							message: 'Error checking club membership.'
 						});
 					}
 
-					// shitty ai code
-					const inAClub =
-						(isMember.club_name && isMember.club_name.length > 0) ||
-						(typeof isLeader === 'object' &&
-							isLeader !== null &&
-							'club_name' in isLeader &&
-							isLeader.club_name!.length > 0);
-
-					if (!inAClub) {
+					if (!club.clubName) {
 						throw new APIError('BAD_REQUEST', {
 							message: 'No club membership found for this email.'
 						});
@@ -387,11 +335,15 @@ export const auth = betterAuth({
 
 					break;
 				}
-				case ctx.path.startsWith('/email-otp/change-email'): {
-					const accounts = await ctx.context.internalAdapter.findAccounts(
-						ctx.context.session?.user.id || ''
-					);
+				case ctx.path.startsWith('/email-otp/request-email-change') ||
+					ctx.path.startsWith('/email-otp/change-email'): {
+					const session = await getSessionFromCtx(ctx);
+					if (!session) {
+						// The endpoint itself rejects requests without a session.
+						break;
+					}
 
+					const accounts = await ctx.context.internalAdapter.findAccounts(session.user.id);
 					if (accounts.some((account) => account.providerId === 'hackclub')) {
 						throw new APIError('BAD_REQUEST', {
 							message:
@@ -399,26 +351,75 @@ export const auth = betterAuth({
 						});
 					}
 
+					if (ctx.path.startsWith('/email-otp/request-email-change')) {
+						const newEmail = ctx.body?.newEmail;
+						if (typeof newEmail !== 'string' || newEmail.length === 0) {
+							throw new APIError('BAD_REQUEST', { message: 'Email is required.' });
+						}
+
+						const club = await lookupClub(newEmail);
+						if (!club.ok) {
+							console.error(club.error);
+							throw new APIError('BAD_REQUEST', {
+								message: 'Error checking club membership.'
+							});
+						}
+
+						if (!club.clubName) {
+							throw new APIError('BAD_REQUEST', {
+								message: 'No club membership found for the new email.'
+							});
+						}
+					}
+
 					break;
 				}
 				case ctx.path.startsWith('/oauth2/authorize'): {
 					const session = await getSessionFromCtx(ctx);
-					if (!session?.user?.clubRole || !session?.user?.clubName) {
-						ctx.setCookie(
-							'flash',
-							JSON.stringify({
-								type: 'error',
-								message: 'No club membership found, authorization cannot continue.'
-							}),
-							{
-								path: '/',
-								maxAge: 120,
-								httpOnly: false,
-								sameSite: 'strict'
-							}
-						);
-						throw ctx.redirect('/user');
+					if (!session) {
+						// Signed out: the provider redirects to the login page with the signed query.
+						break;
 					}
+
+					const redirectWithError = (message: string) => {
+						ctx.setCookie('flash', JSON.stringify({ type: 'error', message }), {
+							path: '/',
+							maxAge: 120,
+							httpOnly: false,
+							sameSite: 'strict'
+						});
+						return ctx.redirect('/user');
+					};
+
+					let clubName = session.user.clubName ?? null;
+					let clubRole = session.user.clubRole ?? null;
+
+					// Re-check membership on every authorization so people who left a club lose access,
+					// unless an admin pinned the club on the debug page.
+					if (!session.user.clubOverride) {
+						const club = await lookupClub(session.user.email);
+						if (!club.ok) {
+							console.error(club.error);
+							throw redirectWithError(
+								'Could not verify your club membership right now, please try again later.'
+							);
+						}
+
+						if (club.clubName !== clubName || club.clubRole !== clubRole) {
+							await ctx.context.internalAdapter.updateUser(session.user.id, {
+								clubName: club.clubName,
+								clubRole: club.clubRole
+							});
+						}
+
+						clubName = club.clubName;
+						clubRole = club.clubRole;
+					}
+
+					if (!clubName || !clubRole) {
+						throw redirectWithError('No club membership found, authorization cannot continue.');
+					}
+
 					break;
 				}
 			}

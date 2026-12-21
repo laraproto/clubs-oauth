@@ -30,25 +30,30 @@ export const actions = {
 			});
 		}
 
-		if (event.locals.user && event.locals.user.role !== 'admin') {
+		const user = event.locals.user;
+		if (!user || user.role !== 'admin') {
 			return fail(403, {
 				form,
 				message: 'You do not have permission to perform this action.'
 			});
 		}
 
+		const clubRole = form.data.club ? form.data.role : null;
+
 		try {
 			await db
 				.update(schema.user)
 				.set({
 					clubName: form.data.club,
-					clubRole: form.data.club ? 'leader' : !form.data.club ? null : form.data.role
+					clubRole,
+					// Pin the club so sign-in and authorize don't overwrite it; clearing it hands control back to the Clubs API.
+					clubOverride: form.data.club !== null
 				})
-				.where(eq(schema.user.id, event.locals.user!.id));
+				.where(eq(schema.user.id, user.id));
 
 			setFlash(
 				{
-					message: `Club set to ${form.data.club} with the role of ${form.data.club ? 'leader' : !form.data.club ? null : form.data.role}.`,
+					message: `Club set to ${form.data.club} with the role of ${clubRole}.`,
 					type: 'success'
 				},
 				event.cookies

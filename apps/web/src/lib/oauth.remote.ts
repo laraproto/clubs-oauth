@@ -6,9 +6,41 @@ import { db } from '#lib/server/db';
 import * as schema from '#lib/server/db/schema';
 import { eq } from 'drizzle-orm';
 import { setFlash } from 'sveltekit-flash-message/server';
+import { withAdminOrgContext } from '#lib/server/admin-org';
+
+const NOT_FOUND = 'Client not found or authorization missing';
+
+/**
+ * Runs a client operation as the caller. Site admins act inside the client's organization
+ * (see `withAdminOrgContext`); everyone else is checked by the OAuth provider against their active org.
+ */
+const asClientManager = <T>(organizationId: string | null, fn: () => Promise<T>) => {
+	const event = getRequestEvent();
+	return event.locals.user?.role === 'admin'
+		? withAdminOrgContext(event, organizationId, fn)
+		: fn();
+};
+
+const flashError = (err: unknown) => {
+	const event = getRequestEvent();
+	if (err instanceof APIError) {
+		setFlash(
+			{ type: 'error', message: err.message.length > 0 ? err.message : NOT_FOUND },
+			event.cookies
+		);
+		return;
+	}
+	console.error(err);
+	setFlash({ type: 'error', message: 'Unknown error' }, event.cookies);
+};
 
 export const rotateClientSecret = command(z.string(), async (app) => {
 	const event = getRequestEvent();
+
+	if (!event.locals.user) {
+		setFlash({ type: 'error', message: NOT_FOUND }, event.cookies);
+		return false;
+	}
 
 	const oauthClient = await db.query.oauthClient.findFirst({
 		where: {
@@ -17,97 +49,36 @@ export const rotateClientSecret = command(z.string(), async (app) => {
 	});
 
 	if (!oauthClient) {
-		setFlash(
-			{ type: 'error', message: 'Client not found or authorization missing' },
-			event.cookies
-		);
+		setFlash({ type: 'error', message: NOT_FOUND }, event.cookies);
 		return false;
 	}
 
 	try {
-		let originalOrgId: string | undefined = undefined;
-		let partOfOrg = false;
-		let memberId: string | undefined = undefined;
-		if (event.locals.user?.role === 'admin') {
-			originalOrgId = event.locals.session?.activeOrganizationId ?? undefined;
-			try {
-				const result = await auth.api.addMember({
-					body: {
-						userId: event.locals.user?.id ?? '',
-						organizationId: oauthClient.referenceId!,
-						role: 'admin'
-					}
-				});
-				memberId = result.id;
-			} catch (err) {
-				if (err instanceof APIError) {
-					if (err.body?.code === 'USER_IS_ALREADY_A_MEMBER_OF_THIS_ORGANIZATION') {
-						partOfOrg = true;
-					}
-				}
-				// Ignore
-			}
-			await auth.api.setActiveOrganization({
+		const result = await asClientManager(oauthClient.referenceId, () =>
+			auth.api.rotateClientSecret({
 				body: {
-					organizationId: oauthClient.referenceId
+					client_id: app
 				},
 				headers: event.request.headers
-			});
-		}
-
-		const result = await auth.api.rotateClientSecret({
-			body: {
-				client_id: app
-			},
-			headers: event.request.headers
-		});
-
-		if (event.locals.user?.role === 'admin') {
-			await auth.api.setActiveOrganization({
-				body: {
-					organizationId: originalOrgId
-				},
-				headers: event.request.headers
-			});
-			if (!partOfOrg && memberId) {
-				try {
-					await auth.api.removeMember({
-						body: {
-							memberIdOrEmail: memberId,
-							organizationId: oauthClient.referenceId!
-						},
-						headers: event.request.headers
-					});
-				} catch (err) {
-					console.error(err);
-					//Ignore
-				}
-			}
-		}
+			})
+		);
 
 		setFlash({ type: 'success', message: 'Client secret rotated' }, event.cookies);
 		return result.client_secret;
 	} catch (err) {
-		console.log(err);
-		if (err instanceof APIError) {
-			setFlash(
-				{
-					type: 'error',
-					message:
-						err.message.length > 0 ? err.message : 'Client not found or authorization missing'
-				},
-				event.cookies
-			);
-			return false;
-		}
-		console.error(err);
-		setFlash({ type: 'error', message: 'Unknown error' }, event.cookies);
+		flashError(err);
 		return false;
 	}
 });
 
 export const revokeAuthorization = command(z.string(), async (app) => {
 	const event = getRequestEvent();
+
+	if (!event.locals.user) {
+		setFlash({ type: 'error', message: NOT_FOUND }, event.cookies);
+		return false;
+	}
+
 	const oauthClient = await db.query.oauthClient.findFirst({
 		where: {
 			clientId: app
@@ -223,6 +194,11 @@ export const revokeAuthorization = command(z.string(), async (app) => {
 export const deleteApp = command(z.string(), async (app) => {
 	const event = getRequestEvent();
 
+	if (!event.locals.user) {
+		setFlash({ type: 'error', message: NOT_FOUND }, event.cookies);
+		return false;
+	}
+
 	const oauthClient = await db.query.oauthClient.findFirst({
 		where: {
 			clientId: app
@@ -230,89 +206,23 @@ export const deleteApp = command(z.string(), async (app) => {
 	});
 
 	if (!oauthClient) {
-		setFlash(
-			{ type: 'error', message: 'Client not found or authorization missing' },
-			event.cookies
-		);
+		setFlash({ type: 'error', message: NOT_FOUND }, event.cookies);
 		return false;
 	}
 
 	try {
-		let originalOrgId: string | undefined = undefined;
-		let partOfOrg = false;
-		let memberId: string | undefined = undefined;
-		if (event.locals.user?.role === 'admin') {
-			originalOrgId = event.locals.session?.activeOrganizationId ?? undefined;
-			try {
-				const result = await auth.api.addMember({
-					body: {
-						userId: event.locals.user?.id ?? '',
-						organizationId: oauthClient.referenceId!,
-						role: 'admin'
-					}
-				});
-				memberId = result.id;
-			} catch (err) {
-				if (err instanceof APIError) {
-					if (err.body?.code === 'USER_IS_ALREADY_A_MEMBER_OF_THIS_ORGANIZATION') {
-						partOfOrg = true;
-					}
-				}
-				// Ignore
-			}
-			await auth.api.setActiveOrganization({
+		await asClientManager(oauthClient.referenceId, () =>
+			auth.api.deleteOAuthClient({
 				body: {
-					organizationId: oauthClient.referenceId
+					client_id: app
 				},
 				headers: event.request.headers
-			});
-		}
-
-		await auth.api.deleteOAuthClient({
-			body: {
-				client_id: app
-			},
-			headers: event.request.headers
-		});
-
-		if (event.locals.user?.role === 'admin') {
-			await auth.api.setActiveOrganization({
-				body: {
-					organizationId: originalOrgId
-				},
-				headers: event.request.headers
-			});
-			if (!partOfOrg && memberId) {
-				try {
-					await auth.api.removeMember({
-						body: {
-							memberIdOrEmail: memberId,
-							organizationId: oauthClient.referenceId!
-						},
-						headers: event.request.headers
-					});
-				} catch (err) {
-					console.error(err);
-					//Ignore
-				}
-			}
-		}
+			})
+		);
 
 		return true;
 	} catch (err) {
-		if (err instanceof APIError) {
-			setFlash(
-				{
-					type: 'error',
-					message:
-						err.message.length > 0 ? err.message : 'Client not found or authorization missing'
-				},
-				event.cookies
-			);
-			return false;
-		}
-		console.error(err);
-		setFlash({ type: 'error', message: 'Unknown error' }, event.cookies);
+		flashError(err);
 		return false;
 	}
 });

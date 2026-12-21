@@ -4,6 +4,12 @@ import z from 'zod';
 import { db, schema } from '#lib/server/db';
 import { count, or, inArray, ilike } from 'drizzle-orm';
 
+/** A null `referenceId` must not reach the query: Drizzle drops `undefined` filters and would match any org. */
+const findOrganization = async (referenceId: string | null) =>
+	referenceId
+		? ((await db.query.organization.findFirst({ where: { id: referenceId } })) ?? null)
+		: null;
+
 export const getApp = query(z.string(), async (id: string) => {
 	const event = getRequestEvent();
 
@@ -23,16 +29,10 @@ export const getApp = query(z.string(), async (id: string) => {
 		return null;
 	}
 
-	const appComplete = {
+	return {
 		...app,
-		organization: await db.query.organization.findFirst({
-			where: {
-				id: app.referenceId!
-			}
-		})
+		organization: await findOrganization(app.referenceId)
 	};
-
-	return appComplete;
 });
 
 export const getApps = query(async () => {
@@ -55,17 +55,10 @@ export const getApps = query(async () => {
 	}
 
 	const appsWithOrgs = await Promise.all(
-		apps.map(async (app) => {
-			const organization = await db.query.organization.findFirst({
-				where: {
-					id: app.referenceId!
-				}
-			});
-			return {
-				...app,
-				organization
-			};
-		})
+		apps.map(async (app) => ({
+			...app,
+			organization: await findOrganization(app.referenceId)
+		}))
 	);
 
 	return appsWithOrgs;
@@ -75,7 +68,7 @@ export const getAppRequests = query(
 	z.object({
 		query: z.string().optional(),
 		page: z.number().min(1).optional().default(1),
-		limit: z.number().optional().default(10)
+		limit: z.number().int().min(1).max(100).optional().default(10)
 	}),
 	async (input) => {
 		const event = getRequestEvent();
@@ -126,7 +119,7 @@ export const getAppRequests = query(
 					},
 					{
 						user: {
-							id: {
+							email: {
 								ilike: queryLike
 							}
 						}

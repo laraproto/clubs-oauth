@@ -1,21 +1,13 @@
 import { z } from 'zod';
+import { redirectUrisSchema } from '#lib/schemas';
 
 export const createRequestSchema = z
 	.object({
 		name: z.string().min(1, 'Name is required'),
-		uri: z.url('URI must be a valid URL').nullable(),
+		uri: z.httpUrl('URI must be a valid URL').nullable(),
 		logo: z.httpUrl('Logo must be a valid URL').nullable(),
 		scopes: z.string().default('openid profile email'),
-		redirectUris: z
-			.array(z.httpUrl())
-			.nonempty('At least one redirect URI is required')
-			.refine(
-				(uris) => uris.every((uri) => uri.startsWith('https://') || uri.startsWith('http://')),
-				{
-					message:
-						'One or more redirect URIs are invalid. They must start with "https://" or "http://".'
-				}
-			),
+		redirectUris: redirectUrisSchema,
 		organizationName: z.string().optional(),
 		organizationId: z.string().default('create'),
 		reason: z.string().min(10, 'Reason must be at least 10 characters long.')

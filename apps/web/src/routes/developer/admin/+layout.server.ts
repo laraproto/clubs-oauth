@@ -3,7 +3,7 @@ import type { LayoutServerLoad } from './$types';
 import { resolve } from '$app/paths';
 
 export const load = (async ({ locals, cookies }) => {
-	if (locals.user && locals.user.role !== 'admin') {
+	if (locals.user?.role !== 'admin') {
 		redirect(
 			302,
 			resolve('/developer/dashboard'),
