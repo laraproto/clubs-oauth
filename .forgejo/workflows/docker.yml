@@ -2,6 +2,7 @@ on:
   push:
     tags:
       - "v*.*.*"
+  workflow_dispatch:
 
 enable-openid-connect: true
 
@@ -49,6 +50,6 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           push: ${{ forgejo.event_name != 'pull_request' }}
-          tags:
-            - git.hackclub.app/${{ forgejo.repository }}:${{ forgejo.ref_name }}
-            - git.hackclub.app/${{ forgejo.repository }}:latest
+          tags: |
+            git.hackclub.app/${{ forgejo.repository }}:${{ forgejo.ref_name }}
+            git.hackclub.app/${{ forgejo.repository }}:latest
