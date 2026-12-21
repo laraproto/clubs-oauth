@@ -7,6 +7,7 @@ import { redirect, setFlash } from 'sveltekit-flash-message/server';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { resolve } from '$app/paths';
 import { getApp } from '../../../data.remote';
+import { db } from '#lib/server/db';
 
 export const load = (async ({ params, cookies }) => {
 	const app = await getApp(params.app);
@@ -51,7 +52,55 @@ export const actions = {
 			});
 		}
 
+		if (!event.params.app) {
+			return fail(400, {
+				form
+			});
+		}
+
+		const oauthClient = await db.query.oauthClient.findFirst({
+			where: {
+				clientId: event.params.app
+			}
+		});
+
+		if (!oauthClient) {
+			return fail(404, {
+				form
+			});
+		}
+
 		try {
+			let originalOrgId: string | undefined = undefined;
+			let partOfOrg = false;
+			let memberId: string | undefined = undefined;
+			if (event.locals.user?.role === 'admin') {
+				originalOrgId = event.locals.session?.activeOrganizationId ?? undefined;
+				try {
+					const result = await auth.api.addMember({
+						body: {
+							userId: event.locals.user?.id ?? '',
+							organizationId: oauthClient.referenceId!,
+							role: 'admin'
+						}
+					});
+					memberId = result.id;
+				} catch (err) {
+					if (err instanceof APIError) {
+						if (err.body?.code === 'USER_IS_ALREADY_A_MEMBER_OF_THIS_ORGANIZATION') {
+							partOfOrg = true;
+						}
+					}
+					// Ignore
+				}
+				await auth.api.setActiveOrganization({
+					body: {
+						organizationId: oauthClient.referenceId
+					},
+					headers: event.request.headers
+				});
+			}
+
 			await auth.api.adminUpdateOAuthClient({
 				body: {
 					client_id: event.params.app,
@@ -66,6 +115,29 @@ export const actions = {
 				},
 				headers: event.request.headers
 			});
+
+			if (event.locals.user?.role === 'admin') {
+				await auth.api.setActiveOrganization({
+					body: {
+						organizationId: originalOrgId
+					},
+					headers: event.request.headers
+				});
+				if (!partOfOrg && memberId) {
+					try {
+						await auth.api.removeMember({
+							body: {
+								memberIdOrEmail: memberId,
+								organizationId: oauthClient.referenceId!
+							},
+							headers: event.request.headers
+						});
+					} catch (err) {
+						console.error(err);
+						//Ignore
+					}
+				}
+			}
 		} catch (error) {
 			if (error instanceof APIError) {
 				setFlash(

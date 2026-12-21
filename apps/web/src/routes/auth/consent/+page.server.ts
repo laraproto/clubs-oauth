@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from 'sveltekit-flash-message/server';
 
-export const load = (async ({ parent, locals, cookies }) => {
+export const load = (async ({ parent, locals, cookies, url }) => {
 	const { oauthClient } = await parent();
 
 	if (!locals.user) {
@@ -31,5 +31,10 @@ export const load = (async ({ parent, locals, cookies }) => {
 		);
 	}
 
-	return {};
+	// better-auth forwards the original authorize query (incl. `scope`) to the consent page
+	const scopes = [
+		...new Set((url.searchParams.get('scope') ?? '').split(' ').filter((s) => s.length > 0))
+	];
+
+	return { scopes };
 }) satisfies PageServerLoad;

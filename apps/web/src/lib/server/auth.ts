@@ -20,7 +20,7 @@ import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { getRequestEvent } from '$app/server';
 import { db } from '#lib/server/db';
 import * as schema from '#lib/server/db/schema';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import clubApi from '#lib/server/clubs';
 import transporter from '#lib/server/mail';
 import render from '../emails';
@@ -137,9 +137,13 @@ export const auth = betterAuth({
 					'club_role'
 				]
 			},
-			customUserInfoClaims: ({ user }) => ({
-				club_name: user?.clubName,
-				club_role: user?.clubRole
+			customUserInfoClaims: ({ user, scopes }) => ({
+				...(scopes.includes('profile')
+					? {
+							club_name: user?.clubName,
+							club_role: user?.clubRole
+						}
+					: {})
 			}),
 			clientReference: ({ session }) =>
 				(session?.activeOrganizationId as string | undefined) ?? undefined,
@@ -258,7 +262,7 @@ export const auth = betterAuth({
 					// eslint-disable-next-line no-useless-assignment
 					let clubRole: 'member' | 'leader' | 'co-leader' | null = null;
 					if (
-						!leaderClub.club_name &&
+						(!leaderClub || !leaderClub.club_name) &&
 						memberClub &&
 						memberClub.club_name &&
 						memberClub.club_name.length > 0
@@ -314,7 +318,7 @@ export const auth = betterAuth({
 					// eslint-disable-next-line no-useless-assignment
 					let clubRole: 'member' | 'leader' | 'co-leader' | null = null;
 					if (
-						!leaderClub.club_name &&
+						(!leaderClub || !leaderClub.club_name) &&
 						memberClub &&
 						memberClub.club_name &&
 						memberClub.club_name.length > 0
@@ -395,6 +399,26 @@ export const auth = betterAuth({
 						});
 					}
 
+					break;
+				}
+				case ctx.path.startsWith('/oauth2/authorize'): {
+					const session = await getSessionFromCtx(ctx);
+					if (!session?.user?.clubRole || !session?.user?.clubName) {
+						ctx.setCookie(
+							'flash',
+							JSON.stringify({
+								type: 'error',
+								message: 'No club membership found, authorization cannot continue.'
+							}),
+							{
+								path: '/',
+								maxAge: 120,
+								httpOnly: false,
+								sameSite: 'strict'
+							}
+						);
+						throw ctx.redirect('/user');
+					}
 					break;
 				}
 			}
