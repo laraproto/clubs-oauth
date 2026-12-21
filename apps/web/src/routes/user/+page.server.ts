@@ -51,6 +51,18 @@ export const actions = {
 			});
 		}
 
+		const accounts = await auth.api.listUserAccounts({
+			headers: event.request.headers
+		});
+
+		if (accounts.some((account) => account.providerId === 'hackclub')) {
+			return setError(
+				form,
+				'email',
+				'You cannot change your email if you have a Hack Club account.'
+			);
+		}
+
 		try {
 			const result = await auth.api.requestEmailChangeEmailOTP({
 				body: {
