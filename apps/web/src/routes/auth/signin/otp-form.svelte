@@ -10,7 +10,7 @@
 	import { otpFormSchema, type OtpFormSchema } from './schema';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
 	import type { HTMLFormAttributes } from 'svelte/elements';
-	import { cn, type WithElementRef } from '#lib/utils';
+	import { cn, type WithElementRef } from '@repo/ui/lib/utils.js';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { onMount, untrack } from 'svelte';
 	import { fromAction } from 'svelte/attachments';
