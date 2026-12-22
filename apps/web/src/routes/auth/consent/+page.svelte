@@ -9,6 +9,7 @@
 	import KeyRoundIcon from '@lucide/svelte/icons/key-round';
 	import type { Component } from 'svelte';
 	import { authConsent as authConsentCommand } from '#lib/auth.remote';
+	import Head from '#lib/components/head.svelte';
 
 	let { data } = $props();
 
@@ -67,6 +68,8 @@
 		pending = false;
 	};
 </script>
+
+<Head title="Authorize {clientName}?" />
 
 <div class="flex flex-col items-center gap-1 text-center">
 	<h1 class="text-2xl font-bold">Continue to {clientName}?</h1>

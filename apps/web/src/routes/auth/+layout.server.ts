@@ -2,8 +2,9 @@ import type { OAuthClient } from '@better-auth/oauth-provider';
 import type { LayoutServerLoad } from './$types';
 import { auth } from '#lib/server/auth';
 import { APIError } from 'better-auth';
+import { redirect } from 'sveltekit-flash-message/server';
 
-export const load = (async ({ url, request, locals }) => {
+export const load = (async ({ url, request, locals, cookies }) => {
 	let oauthClient: OAuthClient | null = null;
 
 	if (url.searchParams.has('client_id')) {
@@ -18,6 +19,7 @@ export const load = (async ({ url, request, locals }) => {
 		} catch (err) {
 			if (err instanceof APIError) {
 				console.error(err);
+				return redirect(303, '/user', { type: 'error', message: err.message }, cookies);
 			}
 			throw err;
 		}
