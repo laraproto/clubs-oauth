@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import * as Form from '#lib/components/ui/form/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Form from '@repo/ui/components/ui/form/index.js';
+	import * as Card from '@repo/ui/components/ui/card/index.js';
+	import { Input } from '@repo/ui/components/ui/input/index.js';
 	import { organizationUpdateSchema } from './schema';
 	import { superForm, stringProxy } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';

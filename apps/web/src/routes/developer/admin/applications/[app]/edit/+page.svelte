@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Head from '#lib/components/head.svelte';
+	import Head from '@repo/ui/components/head.svelte';
 	import type { PageProps } from './$types';
 	import EditApplication from './edit-application.svelte';
 

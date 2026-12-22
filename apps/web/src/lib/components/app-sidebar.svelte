@@ -52,7 +52,7 @@
 </script>
 
 <script lang="ts">
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import * as Sidebar from '@repo/ui/components/ui/sidebar/index.js';
 	import NavMain from './nav-main.svelte';
 	import NavProjects from './nav-app.svelte';
 	import NavUser from './nav-user.svelte';

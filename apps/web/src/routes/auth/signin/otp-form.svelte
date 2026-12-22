@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as Form from '#lib/components/ui/form/index.js';
-	import { FieldGroup, Field } from '#lib/components/ui/field/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Alert from '#lib/components/ui/alert/index.js';
-	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import * as Form from '@repo/ui/components/ui/form/index.js';
+	import { FieldGroup, Field } from '@repo/ui/components/ui/field/index.js';
+	import { Input } from '@repo/ui/components/ui/input/index.js';
+	import { Button } from '@repo/ui/components/ui/button/index.js';
+	import * as Alert from '@repo/ui/components/ui/alert/index.js';
+	import { Spinner } from '@repo/ui/components/ui/spinner/index.js';
 	import AlertCircleIcon from '@lucide/svelte/icons/alert-circle';
 	import CheckCircle2Icon from '@lucide/svelte/icons/check-circle-2';
 	import { otpFormSchema, type OtpFormSchema } from './schema';
@@ -14,7 +14,7 @@
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { onMount, untrack } from 'svelte';
 	import { fromAction } from 'svelte/attachments';
-	import Head from '#lib/components/head.svelte';
+	import Head from '@repo/ui/components/head.svelte';
 	import { page } from '$app/state';
 
 	let {

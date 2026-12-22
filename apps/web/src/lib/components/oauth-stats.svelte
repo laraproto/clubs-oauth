@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as Card from '#lib/components/ui/card/index.js';
-	import * as Chart from '#lib/components/ui/chart/index.js';
-	import * as Popover from '#lib/components/ui/popover/index.js';
-	import * as Select from '#lib/components/ui/select/index.js';
-	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
-	import { RangeCalendar } from '#lib/components/ui/range-calendar/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '@repo/ui/components/ui/card/index.js';
+	import * as Chart from '@repo/ui/components/ui/chart/index.js';
+	import * as Popover from '@repo/ui/components/ui/popover/index.js';
+	import * as Select from '@repo/ui/components/ui/select/index.js';
+	import * as ToggleGroup from '@repo/ui/components/ui/toggle-group/index.js';
+	import { RangeCalendar } from '@repo/ui/components/ui/range-calendar/index.js';
+	import { Button } from '@repo/ui/components/ui/button/index.js';
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
 	import { AreaChart, BarChart } from 'layerchart';
 	import { scaleBand, scaleUtc } from 'd3-scale';

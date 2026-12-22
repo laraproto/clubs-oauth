@@ -1,9 +1,9 @@
 <script lang="ts">
 	import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
 	import CommandIcon from '@lucide/svelte/icons/command';
-	import * as Avatar from '#lib/components/ui/avatar/index.js';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import * as Avatar from '@repo/ui/components/ui/avatar/index.js';
+	import * as DropdownMenu from '@repo/ui/components/ui/dropdown-menu/index.js';
+	import * as Sidebar from '@repo/ui/components/ui/sidebar/index.js';
 	import { setActiveOrganization } from '#lib/auth.remote';
 	import { refreshAll } from '$app/navigation';
 	import { useUserState } from '#lib/userContext.svelte';

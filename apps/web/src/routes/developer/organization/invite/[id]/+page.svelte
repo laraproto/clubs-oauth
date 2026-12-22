@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '@repo/ui/components/ui/card/index.js';
+	import { Button } from '@repo/ui/components/ui/button/index.js';
 
 	let { data }: PageProps = $props();
 </script>

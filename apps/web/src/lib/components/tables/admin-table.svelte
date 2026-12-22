@@ -1,13 +1,13 @@
 <script lang="ts" generics="TData extends RowData">
 	import { type ColumnDef, type RowData, createTable, FlexRender } from '@tanstack/svelte-table';
-	import * as Table from '#lib/components/ui/table/index.js';
+	import * as Table from '@repo/ui/components/ui/table/index.js';
 	import { features, type DataTableFeatures } from './admin-table-features.js';
 	import { untrack } from 'svelte';
 	import type { PaginationState, SortingState } from '@tanstack/table-core';
-	import Button from '#lib/components/ui/button/button.svelte';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import * as InputGroup from '#lib/components/ui/input-group/index.js';
-	import * as Pagination from '#lib/components/ui/pagination/index.js';
+	import Button from '@repo/ui/components/ui/button/button.svelte';
+	import * as DropdownMenu from '@repo/ui/components/ui/dropdown-menu/index.js';
+	import * as InputGroup from '@repo/ui/components/ui/input-group/index.js';
+	import * as Pagination from '@repo/ui/components/ui/pagination/index.js';
 	import SearchIcon from '@lucide/svelte/icons/search';
 
 	type DataTableProps<TData extends RowData> = {

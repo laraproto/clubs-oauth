@@ -1,14 +1,14 @@
 <script lang="ts">
-	import Head from '#lib/components/head.svelte';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import * as Avatar from '#lib/components/ui/avatar/index.js';
+	import Head from '@repo/ui/components/head.svelte';
+	import * as Card from '@repo/ui/components/ui/card/index.js';
+	import * as Dialog from '@repo/ui/components/ui/dialog/index.js';
+	import * as Avatar from '@repo/ui/components/ui/avatar/index.js';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import { Separator } from '#lib/components/ui/separator/index.js';
-	import * as Form from '#lib/components/ui/form/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import * as Select from '#lib/components/ui/select/index.js';
+	import { Separator } from '@repo/ui/components/ui/separator/index.js';
+	import * as Form from '@repo/ui/components/ui/form/index.js';
+	import { Input } from '@repo/ui/components/ui/input/index.js';
+	import * as DropdownMenu from '@repo/ui/components/ui/dropdown-menu/index.js';
+	import * as Select from '@repo/ui/components/ui/select/index.js';
 	import { addMemberSchema } from './schema';
 	import {
 		removeMember,
@@ -20,7 +20,7 @@
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
 	import { fromAction } from 'svelte/attachments';
-	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+	import { Button, buttonVariants } from '@repo/ui/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import { refreshAll } from '$app/navigation';
 	import type { PageProps } from './$types';

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as NavigationMenu from '#lib/components/ui/navigation-menu/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	//import { navigationMenuTriggerStyle } from '#lib/components/ui/navigation-menu/navigation-menu-trigger.svelte';
+	import * as NavigationMenu from '@repo/ui/components/ui/navigation-menu/index.js';
+	import { Button } from '@repo/ui/components/ui/button/index.js';
+	//import { navigationMenuTriggerStyle } from '@repo/ui/components/ui/navigation-menu/navigation-menu-trigger.svelte';
 	import { resolve } from '$app/paths';
 	import ConfirmDialog from './confirm-dialog.svelte';
 	import { signout } from '#lib/auth.remote';

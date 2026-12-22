@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as Form from '#lib/components/ui/form/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import * as Field from '#lib/components/ui/field/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as Form from '@repo/ui/components/ui/form/index.js';
+	import * as Card from '@repo/ui/components/ui/card/index.js';
+	import { Input } from '@repo/ui/components/ui/input/index.js';
+	import { Checkbox } from '@repo/ui/components/ui/checkbox/index.js';
+	import * as Field from '@repo/ui/components/ui/field/index.js';
+	import { Textarea } from '@repo/ui/components/ui/textarea/index.js';
 	import { editApplicationSchema, type EditApplicationSchema } from './schema';
 	import { type SuperValidated, type Infer, superForm, stringProxy } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';

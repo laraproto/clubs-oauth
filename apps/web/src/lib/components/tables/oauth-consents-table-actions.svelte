@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@repo/ui/components/ui/button/index.js';
 	import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as DropdownMenu from '@repo/ui/components/ui/dropdown-menu/index.js';
 	import type { OAuthClient } from '@better-auth/oauth-provider';
 	import { authRevokeConsent } from '#lib/auth.remote.js';
 	import { refreshAll } from '$app/navigation';

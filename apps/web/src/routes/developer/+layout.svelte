@@ -1,15 +1,15 @@
 <script lang="ts">
 	/* eslint-disable svelte/no-navigation-without-resolve */
-	import * as Breadcrumb from '#lib/components/ui/breadcrumb/index.js';
+	import * as Breadcrumb from '@repo/ui/components/ui/breadcrumb/index.js';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as DropdownMenu from '@repo/ui/components/ui/dropdown-menu/index.js';
+	import * as Sidebar from '@repo/ui/components/ui/sidebar/index.js';
+	import { Separator } from '@repo/ui/components/ui/separator/index.js';
 	import AppSidebar from '#lib/components/app-sidebar.svelte';
 	import { page } from '$app/state';
 	import { getApp } from './admin/data.remote';
 	import type { LayoutProps } from './$types';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@repo/ui/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import UserStateProvider from '#lib/components/user-state-provider.svelte';
 

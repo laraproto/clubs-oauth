@@ -1,6 +1,6 @@
 <script lang="ts">
 	import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import * as Sidebar from '@repo/ui/components/ui/sidebar/index.js';
 	import { resolve } from '$app/paths';
 	import { useUserState } from '#lib/userContext.svelte';
 

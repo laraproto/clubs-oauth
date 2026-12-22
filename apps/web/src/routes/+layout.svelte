@@ -1,11 +1,11 @@
 <script lang="ts">
 	import './layout.css';
 	import { ModeWatcher } from 'mode-watcher';
-	import { Toaster } from '#lib/components/ui/sonner/index.js';
+	import { Toaster } from '@repo/ui/components/ui/sonner/index.js';
 	import { getFlash } from 'sveltekit-flash-message';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
-	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
+	import * as Tooltip from '@repo/ui/components/ui/tooltip/index.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import { onNavigate } from '$app/navigation';
 

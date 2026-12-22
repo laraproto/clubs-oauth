@@ -2,10 +2,10 @@
 	import BellIcon from '@lucide/svelte/icons/bell';
 	import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
 	import LogOutIcon from '@lucide/svelte/icons/log-out';
-	import * as Avatar from '#lib/components/ui/avatar/index.js';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-	import { useSidebar } from '#lib/components/ui/sidebar/index.js';
+	import * as Avatar from '@repo/ui/components/ui/avatar/index.js';
+	import * as DropdownMenu from '@repo/ui/components/ui/dropdown-menu/index.js';
+	import * as Sidebar from '@repo/ui/components/ui/sidebar/index.js';
+	import { useSidebar } from '@repo/ui/components/ui/sidebar/index.js';
 	import { goto } from '$app/navigation';
 	import { signout } from '#lib/auth.remote';
 	import { resolve } from '$app/paths';

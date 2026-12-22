@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Head from '#lib/components/head.svelte';
-	import { Separator } from '#lib/components/ui/separator/index.js';
+	import Head from '@repo/ui/components/head.svelte';
+	import { Separator } from '@repo/ui/components/ui/separator/index.js';
 	import AdminTable from '#lib/components/tables/admin-table.svelte';
 	import { columns } from '#lib/components/tables/application-requests-table.js';
 	import { getAppRequests } from '../data.remote';

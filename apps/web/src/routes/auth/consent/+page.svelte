@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
+	import { Button } from '@repo/ui/components/ui/button/index.js';
+	import * as Collapsible from '@repo/ui/components/ui/collapsible/index.js';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import FingerprintIcon from '@lucide/svelte/icons/fingerprint';
 	import UserIcon from '@lucide/svelte/icons/user';
@@ -9,7 +9,7 @@
 	import KeyRoundIcon from '@lucide/svelte/icons/key-round';
 	import type { Component } from 'svelte';
 	import { authConsent as authConsentCommand } from '#lib/auth.remote';
-	import Head from '#lib/components/head.svelte';
+	import Head from '@repo/ui/components/head.svelte';
 
 	let { data } = $props();
 

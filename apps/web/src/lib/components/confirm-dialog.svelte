@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Button, buttonVariants } from '@repo/ui/components/ui/button/index.js';
+	import * as Dialog from '@repo/ui/components/ui/dialog/index.js';
 	import type { RemoteForm, RemoteFormInput } from '$app/server';
 	import type { Snippet } from 'svelte';
 	import type { VariantProps } from 'tailwind-variants';

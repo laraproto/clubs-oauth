@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Head from '#lib/components/head.svelte';
+	import Head from '@repo/ui/components/head.svelte';
 	import CircleWarnIcon from '@lucide/svelte/icons/circle-exclamation-point';
-	import * as Alert from '#lib/components/ui/alert/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import * as Form from '#lib/components/ui/form/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import * as Select from '#lib/components/ui/select/index.js';
+	import * as Alert from '@repo/ui/components/ui/alert/index.js';
+	import * as Card from '@repo/ui/components/ui/card/index.js';
+	import * as Form from '@repo/ui/components/ui/form/index.js';
+	import { Input } from '@repo/ui/components/ui/input/index.js';
+	import * as Select from '@repo/ui/components/ui/select/index.js';
 	import { setClubSchema } from './schema';
 	import { superForm, stringProxy } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';

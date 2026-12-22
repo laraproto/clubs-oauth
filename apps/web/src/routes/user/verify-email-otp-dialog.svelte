@@ -1,14 +1,14 @@
 <script lang="ts">
-	import * as Form from '#lib/components/ui/form/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as Form from '@repo/ui/components/ui/form/index.js';
+	import { Input } from '@repo/ui/components/ui/input/index.js';
+	import * as Dialog from '@repo/ui/components/ui/dialog/index.js';
 	import { emailChangeOtpSchema, type EmailChangeOtpSchema } from './schema';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
 	import { page } from '$app/state';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { onMount, untrack } from 'svelte';
 	import { fromAction } from 'svelte/attachments';
-	import { buttonVariants } from '#lib/components/ui/button/index.js';
+	import { buttonVariants } from '@repo/ui/components/ui/button/index.js';
 	import { goto } from '$app/navigation';
 
 	let {

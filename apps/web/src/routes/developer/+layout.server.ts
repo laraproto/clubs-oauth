@@ -1,4 +1,4 @@
-import { SIDEBAR_COOKIE_NAME } from '#lib/components/ui/sidebar/constants';
+import { SIDEBAR_COOKIE_NAME } from '@repo/ui/components/ui/sidebar/constants.js';
 import { auth } from '#lib/server/auth';
 import { APIError } from 'better-auth/api';
 import type { LayoutServerLoad } from './$types';

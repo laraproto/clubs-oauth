@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Head from '#lib/components/head.svelte';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import * as Avatar from '#lib/components/ui/avatar/index.js';
+	import Head from '@repo/ui/components/head.svelte';
+	import * as Card from '@repo/ui/components/ui/card/index.js';
+	import * as Avatar from '@repo/ui/components/ui/avatar/index.js';
 	import AdminTable from '#lib/components/tables/admin-table.svelte';
 	import { columns } from '#lib/components/tables/oauth-consents-table.js';
 	import type { PageProps } from './$types';

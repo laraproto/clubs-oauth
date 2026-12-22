@@ -3,11 +3,11 @@
 </script>
 
 <script lang="ts">
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Button } from '@repo/ui/components/ui/button/index.js';
+	import { Spinner } from '@repo/ui/components/ui/spinner/index.js';
+	import * as Dialog from '@repo/ui/components/ui/dialog/index.js';
+	import { Label } from '@repo/ui/components/ui/label/index.js';
+	import { Textarea } from '@repo/ui/components/ui/textarea/index.js';
 	import { refreshAll } from '$app/navigation';
 	import type { ApplicationRequestSelectSchema } from '#lib/server/db/schema.js';
 	import { processRequest } from '#lib/admin.remote';

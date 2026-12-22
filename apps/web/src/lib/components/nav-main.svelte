@@ -1,8 +1,8 @@
 <script lang="ts">
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import CirclePlusIcon from '@lucide/svelte/icons/circle-plus';
-	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import * as Collapsible from '@repo/ui/components/ui/collapsible/index.js';
+	import * as Sidebar from '@repo/ui/components/ui/sidebar/index.js';
 	import type { Component } from 'svelte';
 	import type { ResolvedPathname } from '$app/types';
 	import { resolve } from '$app/paths';

@@ -10,6 +10,11 @@
 			"#lib": ["./src/lib/index.js"]
 		}
 	},
-	"include": ["src", "drizzle.config.ts"],
+	"include": [
+		"src",
+		"drizzle.config.ts",
+		"../../packages/ui/src/components/form",
+		"../../packages/ui/src/components/head.svelte"
+	],
 	"exclude": [".agents/**"]
 }

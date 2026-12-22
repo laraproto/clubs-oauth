@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Head from '#lib/components/head.svelte';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Avatar from '#lib/components/ui/avatar/index.js';
+	import Head from '@repo/ui/components/head.svelte';
+	import * as Card from '@repo/ui/components/ui/card/index.js';
+	import { Button } from '@repo/ui/components/ui/button/index.js';
+	import * as Avatar from '@repo/ui/components/ui/avatar/index.js';
 	import LinkIcon from '@lucide/svelte/icons/link';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
