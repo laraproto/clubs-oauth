@@ -4,7 +4,6 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Avatar from '#lib/components/ui/avatar/index.js';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -26,6 +25,7 @@
 	import { refreshAll } from '$app/navigation';
 	import type { PageProps } from './$types';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { useUserState } from '#lib/userContext.svelte';
 
 	let { data }: PageProps = $props();
 
@@ -70,7 +70,7 @@
 
 	const { form: formData, enhance } = form;
 
-	const sidebar = Sidebar.useSidebar();
+	const userState = useUserState();
 </script>
 
 <Head title="Organization" />
@@ -106,7 +106,7 @@
 							variant="destructive"
 							class="mt-2 w-full"
 							onclick={() => (dialogState.deleteOrganizationDialogOpen = true)}
-							disabled={data.memberData?.members.find((m) => m.userId === sidebar.user?.id)
+							disabled={data.memberData?.members.find((m) => m.userId === userState.user?.id)
 								?.role !== 'owner'}
 						>
 							Delete Organization
@@ -139,7 +139,7 @@
 											{let role = $derived.by(
 												() => member.role.charAt(0).toUpperCase() + member.role.slice(1)
 											)}
-											{#if member.role !== 'owner' && data.memberData?.members.find((m) => m.userId === sidebar.user?.id)?.role === 'owner'}
+											{#if member.role !== 'owner' && data.memberData?.members.find((m) => m.userId === userState.user?.id)?.role === 'owner'}
 												<DropdownMenu.Root>
 													<DropdownMenu.Trigger class="flex items-center gap-1">
 														{role}
@@ -177,7 +177,7 @@
 												Remove
 											</Button>
 											<!-- eslint-disable-next-line svelte/no-dupe-else-if-blocks -->
-										{:else if member.userId == sidebar.user?.id && member.role !== 'owner'}
+										{:else if member.userId == userState.user?.id && member.role !== 'owner'}
 											<Button
 												variant="destructive"
 												size="sm"

@@ -10,10 +10,12 @@
 	import { signout } from '#lib/auth.remote';
 	import { resolve } from '$app/paths';
 	import ConfirmDialog from './confirm-dialog.svelte';
+	import { useUserState } from '#lib/userContext.svelte';
 
 	let logoutConfirmDialog = $state(false);
 
 	const sidebar = useSidebar();
+	const userState = useUserState();
 </script>
 
 <Sidebar.Menu>
@@ -27,15 +29,15 @@
 						class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
 					>
 						<Avatar.Root class="size-8 rounded-lg">
-							<Avatar.Image src={sidebar.user.image} alt={sidebar.user.name.split(' ')[0]} />
+							<Avatar.Image src={userState.user.image} alt={userState.user.name.split(' ')[0]} />
 							<Avatar.Fallback class="rounded-lg">
-								{sidebar.user.name.charAt(0).toUpperCase()}
+								{userState.user.name.charAt(0).toUpperCase()}
 							</Avatar.Fallback>
 						</Avatar.Root>
 						<div class="grid flex-1 text-start text-sm leading-tight">
 							<!-- Is this so I don't deadname myself? Maybe - Lara -->
-							<span class="truncate font-medium">{sidebar.user.name.split(' ')[0]}</span>
-							<span class="truncate text-xs">{sidebar.user.email}</span>
+							<span class="truncate font-medium">{userState.user.name.split(' ')[0]}</span>
+							<span class="truncate text-xs">{userState.user.email}</span>
 						</div>
 						<ChevronsUpDownIcon class="ms-auto size-4" />
 					</Sidebar.MenuButton>
@@ -50,14 +52,14 @@
 				<DropdownMenu.Label class="p-0 font-normal">
 					<div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
 						<Avatar.Root class="size-8 rounded-lg">
-							<Avatar.Image src={sidebar.user.image} alt={sidebar.user.name} />
+							<Avatar.Image src={userState.user.image} alt={userState.user.name} />
 							<Avatar.Fallback class="rounded-lg">
-								{sidebar.user.name.charAt(0).toUpperCase()}
+								{userState.user.name.charAt(0).toUpperCase()}
 							</Avatar.Fallback>
 						</Avatar.Root>
 						<div class="grid flex-1 text-start text-sm leading-tight">
-							<span class="truncate font-medium">{sidebar.user.name.split(' ')[0]}</span>
-							<span class="truncate text-xs">{sidebar.user.email}</span>
+							<span class="truncate font-medium">{userState.user.name.split(' ')[0]}</span>
+							<span class="truncate text-xs">{userState.user.email}</span>
 						</div>
 					</div>
 				</DropdownMenu.Label>

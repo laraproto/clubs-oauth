@@ -6,9 +6,12 @@
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { setActiveOrganization } from '#lib/auth.remote';
 	import { refreshAll } from '$app/navigation';
+	import { useUserState } from '#lib/userContext.svelte';
 	const sidebar = Sidebar.useSidebar();
+	const userState = useUserState();
 	let activeOrg = $derived(
-		sidebar.organizations?.find((org) => org.id === sidebar.session?.activeOrganizationId) ?? null
+		userState.organizations?.find((org) => org.id === userState.session?.activeOrganizationId) ??
+			null
 	);
 </script>
 
@@ -61,7 +64,7 @@
 				sideOffset={4}
 			>
 				<DropdownMenu.Label class="text-xs text-muted-foreground">Organizations</DropdownMenu.Label>
-				{#each sidebar.organizations as organization (organization.name)}
+				{#each userState.organizations as organization (organization.name)}
 					<DropdownMenu.Item
 						onSelect={async () => {
 							await setActiveOrganization(organization.id);

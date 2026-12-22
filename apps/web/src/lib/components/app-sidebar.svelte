@@ -59,10 +59,11 @@
 	import type { ComponentProps } from 'svelte';
 	import NavAdmin from './nav-admin.svelte';
 	import OrgSwitcher from './org-switcher.svelte';
+	import { useUserState } from '#lib/userContext.svelte';
 
 	let { ref = $bindable(null), ...restProps }: ComponentProps<typeof Sidebar.Root> = $props();
 
-	const sidebar = Sidebar.useSidebar();
+	const userState = useUserState();
 </script>
 
 <Sidebar.Root bind:ref variant="inset" {...restProps}>
@@ -71,7 +72,7 @@
 	</Sidebar.Header>
 	<Sidebar.Content>
 		<NavMain items={data.navMain} />
-		{#if sidebar.user?.role === 'admin'}
+		{#if userState.user.role === 'admin'}
 			<NavAdmin items={data.navAdmin} />
 		{/if}
 		<NavProjects />
