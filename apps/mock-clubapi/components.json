@@ -1,0 +1,20 @@
+{
+	"$schema": "https://shadcn-svelte.com/schema.json",
+	"tailwind": {
+		"css": "../../packages/ui/src/styles/globals.css",
+		"baseColor": "neutral"
+	},
+	"aliases": {
+		"components": "@repo/ui/components",
+		"utils": "@repo/ui/lib/utils",
+		"ui": "@repo/ui/components/ui",
+		"hooks": "@repo/ui/hooks",
+		"lib": "@repo/ui/lib"
+	},
+	"typescript": true,
+	"registry": "https://shadcn-svelte.com/registry",
+	"style": "luma",
+	"iconLibrary": "lucide",
+	"menuColor": "default-translucent",
+	"menuAccent": "bold"
+}

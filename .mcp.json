@@ -1,14 +1,27 @@
 {
-	"mcpServers": {
-		"drizzle": {
-			"type": "stdio",
-			"command": "bun",
-			"args": ["run", "drizzle-kit", "mcp"],
-			"env": {}
-		},
-		"better-auth": {
-			"type": "http",
-			"url": "https://mcp.better-auth.com/mcp"
-		}
-	}
+  "mcpServers": {
+    "drizzle": {
+      "type": "stdio",
+      "command": "bun",
+      "args": [
+        "run",
+        "drizzle-kit",
+        "mcp"
+      ],
+      "env": {}
+    },
+    "better-auth": {
+      "type": "http",
+      "url": "https://mcp.better-auth.com/mcp"
+    },
+    "svelte-devtools": {
+      "type": "stdio",
+      "command": "bunx",
+      "args": [
+        "@sveltejs/vite-devtools-svelte",
+        "mcp"
+      ],
+      "env": {}
+    }
+  }
 }

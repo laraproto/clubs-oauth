@@ -10,6 +10,8 @@
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",
+    "@vitest/ui": "^5.1.2",
+    "shadcn-svelte": "^1.8.2",
     "turbo": "^2.11.17"
   },
   "peerDependencies": {
