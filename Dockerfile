@@ -6,7 +6,8 @@ WORKDIR /app
 
 RUN bun install --frozen-lockfile
 
-RUN bun run build
+# optional, uploads source maps to Sentry when provided
+RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN bun run build --filter=web
 
 FROM gcr.io/distroless/base-debian13
 

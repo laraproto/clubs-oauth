@@ -37,5 +37,6 @@ services:
       - OAUTH_CLIENT_ID=${OAUTH_CLIENT_ID:?Please set the OAUTH_CLIENT_ID environment variable}
       - OAUTH_CLIENT_SECRET=${OAUTH_CLIENT_SECRET:?Please set the OAUTH_CLIENT_SECRET environment variable}
       - ADMIN_EMAILS=${ADMIN_EMAILS:?Please set the ADMIN_EMAILS environment variable}
+      - PUBLIC_SENTRY_DSN=${PUBLIC_SENTRY_DSN:-}
 volumes:
   pgdata:

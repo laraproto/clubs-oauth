@@ -143,13 +143,10 @@ export const actions = {
 				callbackURL: params.has('redirect_uri')
 					? `/auth/consent?${params.toString()}`
 					: safeRedirectPath(params.get('return_to'))
-			},
-			headers: event.request.headers
+			}
 		});
 		if (result.url) {
 			return redirect(303, result.url, { external: true });
-		} else {
-			return redirect(303, '/');
 		}
 	}
 } satisfies Actions;
