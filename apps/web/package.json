@@ -34,6 +34,7 @@
 		"@repo/eslint-config": "workspace:*",
 		"@repo/prettier-config": "workspace:*",
 		"@repo/ui": "workspace:*",
+		"@sentry/sveltekit": "^11.29.0",
 		"@sveltejs/adapter-bun": "1.0.3",
 		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/kit": "^3.5.3",

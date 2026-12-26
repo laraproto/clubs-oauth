@@ -1,3 +1,4 @@
+import { sentrySvelteKit } from '@sentry/sveltekit/vite';
 import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { loadEnv } from 'vite';
@@ -6,13 +7,25 @@ import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-bun';
 import { sveltekit } from '@sveltejs/kit/vite';
 import type { Build } from 'bun';
+import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), '');
+	const release = `clubs-oauth-web@${pkg.version}`;
 
 	return {
+		define: { __SENTRY_RELEASE__: JSON.stringify(release) },
 		plugins: [
 			svelteDevtools(),
+			sentrySvelteKit({
+				org: 'laras-projects',
+				project: 'clubs-oauth-web',
+				authToken: env.SENTRY_AUTH_TOKEN,
+				release: { name: release },
+				// source maps can only be uploaded with a token
+				autoUploadSourceMaps: !!env.SENTRY_AUTH_TOKEN,
+				telemetry: false
+			}),
 			tailwindcss(),
 			sveltekit({
 				compilerOptions: {
@@ -32,7 +45,8 @@ export default defineConfig(({ mode }) => {
 						}
 					}
 				}),
-				experimental: { remoteFunctions: true }
+				experimental: { remoteFunctions: true },
+				tracing: { server: true }
 			})
 		],
 		test: {

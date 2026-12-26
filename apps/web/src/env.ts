@@ -63,5 +63,10 @@ export const variables = defineEnvVars({
 	SMTP_PASS: {
 		description: 'The SMTP password for sending emails.',
 		schema: z.optional(z.string())
+	},
+	PUBLIC_SENTRY_DSN: {
+		description: 'The Sentry DSN to report errors, traces and logs to. Leave empty to disable.',
+		public: true,
+		schema: z.optional(z.string())
 	}
 });
