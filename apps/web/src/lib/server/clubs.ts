@@ -25,8 +25,18 @@ const nonEmpty = (value: string | null | undefined) =>
  */
 export async function lookupClub(email: string): Promise<ClubLookup> {
 	const [[memberOk, memberError, member], [leaderOk, leaderError, leader]] = await Promise.all([
-		client.get('/member/email', { queryParams: { email } }),
-		client.get('/leader', { queryParams: { email } })
+		client.get('/member/email', {
+			queryParams: { email },
+			headers: {
+				Authorization: CLUBS_API_KEY
+			}
+		}),
+		client.get('/leader', {
+			queryParams: { email },
+			headers: {
+				Authorization: CLUBS_API_KEY
+			}
+		})
 	]);
 
 	if (!memberOk || !leaderOk) {

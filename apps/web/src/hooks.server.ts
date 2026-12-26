@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/sveltekit';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
-import { building } from '$app/env';
+import { building, dev } from '$app/env';
 import { auth, isAdminEmail } from '#lib/server/auth';
 import { db, schema } from '#lib/server/db';
 import { eq } from 'drizzle-orm';
@@ -29,12 +29,16 @@ const checkedContentTypes = new Set([
 	'application/x-sveltekit-formdata'
 ]);
 
-/** SvelteKit's built-in CSRF check (disabled in vite.config.ts), minus `csrfExemptPaths`. */
+/**
+ * SvelteKit's built-in CSRF check (disabled in vite.config.ts), minus `csrfExemptPaths`. Like the
+ * original it is skipped in dev, where Vite sees http behind an https proxy so origins never match.
+ */
 const handleCsrf: Handle = ({ event, resolve }) => {
 	const { request, url } = event;
 	const type = (request.headers.get('content-type') ?? '').split(';', 1)[0].trim().toLowerCase();
 
 	if (
+		!dev &&
 		mutatingMethods.has(request.method) &&
 		checkedContentTypes.has(type) &&
 		request.headers.get('origin') !== url.origin &&

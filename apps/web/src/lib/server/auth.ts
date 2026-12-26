@@ -24,6 +24,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/a
 import { lookupClub } from '#lib/server/clubs';
 import transporter from '#lib/server/mail';
 import render from '../emails';
+import { captureException } from '@sentry/sveltekit';
 
 const adminEmails = new Set((ADMIN_EMAILS ?? []).map((email) => email.toLowerCase()));
 
@@ -322,8 +323,10 @@ export const auth = betterAuth({
 					const club = await lookupClub(ctx.body.email);
 					if (!club.ok) {
 						console.error(club.error);
+						captureException(club.error);
 						throw new APIError('BAD_REQUEST', {
-							message: 'Error checking club membership.'
+							message:
+								'Error checking club membership. Please try again in a few minutes, it may be an issue with Clubapi.'
 						});
 					}
 
@@ -360,6 +363,7 @@ export const auth = betterAuth({
 						const club = await lookupClub(newEmail);
 						if (!club.ok) {
 							console.error(club.error);
+							captureException(club.error);
 							throw new APIError('BAD_REQUEST', {
 								message: 'Error checking club membership.'
 							});
@@ -399,9 +403,10 @@ export const auth = betterAuth({
 					if (!session.user.clubOverride) {
 						const club = await lookupClub(session.user.email);
 						if (!club.ok) {
+							captureException(club.error);
 							console.error(club.error);
 							throw redirectWithError(
-								'Could not verify your club membership right now, please try again later.'
+								'Could not verify your club membership right now. Please try again in a few minutes, it may be an issue with Clubapi.'
 							);
 						}
 

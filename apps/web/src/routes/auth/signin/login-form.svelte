@@ -12,7 +12,6 @@
 	import { cn, type WithElementRef } from '@repo/ui/lib/utils.js';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import { fromAction } from 'svelte/attachments';
 	import Head from '@repo/ui/components/head.svelte';
@@ -22,38 +21,17 @@
 
 	let {
 		ref = $bindable(null),
-		email = $bindable(''),
 		class: className,
 		form: initialForm,
 		...restProps
 	}: WithElementRef<HTMLFormAttributes> & {
 		form: SuperValidated<Infer<FormSchema>>;
-		email: string;
 	} = $props();
 
 	const form = superForm(
 		untrack(() => initialForm),
 		{
-			validators: zod4Client(formSchema),
-			onUpdate({ form }) {
-				if (!form.valid) {
-					return;
-				}
-				email = form.data.email;
-			},
-			onResult({ result }) {
-				if (result.type !== 'success') {
-					email = '';
-					return;
-				}
-				// eslint-disable-next-line
-				goto('', {
-					state: {
-						modal: true
-					},
-					shallow: true
-				});
-			}
+			validators: zod4Client(formSchema)
 		}
 	);
 
@@ -66,7 +44,7 @@
 	<form
 		class={cn('flex flex-col gap-6', className)}
 		bind:this={ref}
-		action="?/email"
+		action={`?/email&${page.url.searchParams.toString()}`}
 		method="POST"
 		{@attach fromAction(enhance)}
 		{...restProps}

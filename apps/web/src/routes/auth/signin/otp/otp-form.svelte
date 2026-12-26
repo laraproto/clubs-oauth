@@ -12,40 +12,29 @@
 	import type { HTMLFormAttributes } from 'svelte/elements';
 	import { cn, type WithElementRef } from '@repo/ui/lib/utils.js';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
-	import { onMount, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 	import { fromAction } from 'svelte/attachments';
 	import Head from '@repo/ui/components/head.svelte';
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 
 	let {
 		ref = $bindable(null),
-		email,
 		class: className,
 		form: initialForm,
 		...restProps
 	}: WithElementRef<HTMLFormAttributes> & {
 		form: SuperValidated<Infer<OtpFormSchema>>;
-		email: string;
 	} = $props();
 
 	const form = superForm(
 		untrack(() => initialForm),
 		{
-			validators: zod4Client(otpFormSchema),
-			onSubmit({ formData }) {
-				formData.set('email', email);
-			},
-			onUpdate({ form }) {
-				form.data.email = email;
-			}
+			validators: zod4Client(otpFormSchema)
 		}
 	);
 
 	const { form: formData, errors, message, enhance, submitting } = form;
-
-	onMount(() => {
-		$formData.email = email;
-	});
 </script>
 
 <Head title="Club Member Login" />
@@ -53,7 +42,6 @@
 <form
 	class={cn('flex flex-col gap-6', className)}
 	bind:this={ref}
-	action={`?/otp&${page.url.searchParams.toString()}`}
 	method="POST"
 	{@attach fromAction(enhance)}
 	{...restProps}
@@ -101,7 +89,9 @@
 					Login
 				{/if}
 			</Form.Button>
-			<Button variant="link" onclick={() => history.back()}>Go back to email input</Button>
+			<Button variant="link" href={resolve(`/auth/signin?${page.url.searchParams.toString()}`)}>
+				Go back to email input
+			</Button>
 		</Field>
 	</FieldGroup>
 </form>

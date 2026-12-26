@@ -48,3 +48,6 @@ export function consumeAll(limits: Limit[]): { ok: true } | { ok: false; retryAf
 	}
 	return retryAfter > 0 ? { ok: false, retryAfter } : { ok: true };
 }
+
+export const tooManyAttempts = (retryAfter: number) =>
+	`Too many attempts, try again in ${retryAfter} second${retryAfter === 1 ? '' : 's'}.`;
