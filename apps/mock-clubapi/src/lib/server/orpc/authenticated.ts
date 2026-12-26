@@ -40,7 +40,7 @@ export const authRouter = base.use(requireAuth).router({
 				return {
 					status: 200,
 					body: {
-						club_name: 'Meow Meow Silly Things Club'
+						club_name: 'Meow Meow Silly Things Club' //placeholder
 					}
 				};
 			})
