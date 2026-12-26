@@ -33,6 +33,9 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		define: { __SENTRY_RELEASE__: JSON.stringify(release) },
+		optimizeDeps: {
+			exclude: ['bun']
+		},
 		plugins: [
 			svelteDevtools(),
 			sentrySvelteKit({
