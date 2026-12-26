@@ -24,20 +24,19 @@ const nonEmpty = (value: string | null | undefined) =>
  * which callers must treat as "unknown", not as "not in a club".
  */
 export async function lookupClub(email: string): Promise<ClubLookup> {
-	const [[memberOk, memberError, member], [leaderOk, leaderError, leader]] = await Promise.all([
-		client.get('/member/email', {
-			queryParams: { email },
-			headers: {
-				Authorization: CLUBS_API_KEY
-			}
-		}),
-		client.get('/leader', {
-			queryParams: { email },
-			headers: {
-				Authorization: CLUBS_API_KEY
-			}
-		})
-	]);
+	const [memberOk, memberError, member] = await client.get('/member/email', {
+		queryParams: { email },
+		headers: {
+			Authorization: CLUBS_API_KEY
+		}
+	});
+
+	const [leaderOk, leaderError, leader] = await client.get('/leader', {
+		queryParams: { email },
+		headers: {
+			Authorization: CLUBS_API_KEY
+		}
+	});
 
 	if (!memberOk || !leaderOk) {
 		return { ok: false, error: memberError || leaderError };
