@@ -6,6 +6,50 @@ import { db, schema } from '#lib/server/db';
 import { eq } from 'drizzle-orm';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 
+/**
+ * Called by other apps' servers, which send form bodies without an `Origin` header. Safe to exempt
+ * because they authenticate with client credentials, codes or tokens rather than cookies.
+ */
+const csrfExemptPaths = new Set([
+	'/api/auth/oauth2/token',
+	'/api/auth/oauth2/introspect',
+	'/api/auth/oauth2/revoke'
+]);
+
+const mutatingMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+/** The content types SvelteKit checks: those a browser can send cross-site without a CORS preflight, plus its own. */
+const checkedContentTypes = new Set([
+	'',
+	'application/x-www-form-urlencoded',
+	'multipart/form-data',
+	'text/plain',
+	'text/ping',
+	// SvelteKit's own encoding for remote forms
+	'application/x-sveltekit-formdata'
+]);
+
+/** SvelteKit's built-in CSRF check (disabled in vite.config.ts), minus `csrfExemptPaths`. */
+const handleCsrf: Handle = ({ event, resolve }) => {
+	const { request, url } = event;
+	const type = (request.headers.get('content-type') ?? '').split(';', 1)[0].trim().toLowerCase();
+
+	if (
+		mutatingMethods.has(request.method) &&
+		checkedContentTypes.has(type) &&
+		request.headers.get('origin') !== url.origin &&
+		!csrfExemptPaths.has(url.pathname)
+	) {
+		const message = `Cross-site ${request.method} form submissions are forbidden`;
+
+		return request.headers.get('accept') === 'application/json'
+			? Response.json({ message }, { status: 403 })
+			: new Response(message, { status: 403 });
+	}
+
+	return resolve(event);
+};
+
 const handleBetterAuth: Handle = async ({ event, resolve }) => {
 	const session = await auth.api.getSession({ headers: event.request.headers });
 
@@ -25,6 +69,6 @@ const handleBetterAuth: Handle = async ({ event, resolve }) => {
 	return svelteKitHandler({ event, resolve, auth, building });
 };
 
-export const handle: Handle = sequence(Sentry.sentryHandle(), handleBetterAuth);
+export const handle: Handle = sequence(Sentry.sentryHandle(), handleCsrf, handleBetterAuth);
 
 export const handleError = Sentry.handleErrorWithSentry();

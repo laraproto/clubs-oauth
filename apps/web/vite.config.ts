@@ -68,6 +68,8 @@ export default defineConfig(({ mode }) => {
 						}
 					})
 				),
+				// Replaced by handleCsrf in hooks.server.ts, which exempts the OAuth server-to-server endpoints.
+				csrf: { trustedOrigins: ['*'] },
 				experimental: { remoteFunctions: true },
 				tracing: { server: true }
 			})
