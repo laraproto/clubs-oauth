@@ -50,6 +50,8 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           push: ${{ forgejo.event_name != 'pull_request' }}
+          secrets: |
+            sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           tags: |
             git.hackclub.app/${{ forgejo.repository }}:${{ forgejo.event_name == 'workflow_dispatch' && 'canary' || forgejo.ref_name }}
             ${{ forgejo.event_name != 'workflow_dispatch' && format('git.hackclub.app/{0}:latest', forgejo.repository) || '' }}

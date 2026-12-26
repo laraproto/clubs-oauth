@@ -3,7 +3,8 @@
   "globalDependencies": [".env"],
   "tasks": {
     "build": {
-      "outputs": ["build/**"]
+      "outputs": ["build/**"],
+      "passThroughEnv": ["SENTRY_AUTH_TOKEN"]
     },
     "lint": {
       "dependsOn": ["^lint"]
