@@ -1,4 +1,4 @@
-version: '3'
+version: "3"
 services:
   db:
     image: docker.io/postgres:19
@@ -12,13 +12,16 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U root -d clubs_oauth']
+      test: ["CMD-SHELL", "pg_isready -U root -d clubs_oauth"]
       interval: 1s
       timeout: 5s
       retries: 10
   web:
     image: git.hackclub.app/laraproto/clubs-oauth:latest
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
       - DATABASE_URL=postgres://root:${POSTGRES_PASSWORD}@db:5432/clubs_oauth
       - APP_SECRET=${APP_SECRET:?Please set the APP_SECRET environment variable}

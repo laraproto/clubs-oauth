@@ -126,7 +126,7 @@ export const processRequest = command(
 				subject: 'Application Approved',
 				html: await render(OtpEmail.default, {
 					props: {
-						link: resolve(`/developer/applications/[app]`, { app: client.client_id }),
+						link: `${ORIGIN}${resolve(`/developer/applications/[app]`, { app: client.client_id })}`,
 						origin: ORIGIN,
 						reason: app.reason ?? null
 					}

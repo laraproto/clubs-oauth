@@ -4,7 +4,7 @@
   "tasks": {
     "build": {
       "outputs": ["build/**"],
-      "passThroughEnv": ["SENTRY_AUTH_TOKEN"]
+      "passThroughEnv": ["SENTRY_AUTH_TOKEN", "BUILD_TARGET"]
     },
     "lint": {
       "dependsOn": ["^lint"]
