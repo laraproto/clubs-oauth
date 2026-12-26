@@ -5,7 +5,6 @@ import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-bun';
 import { sveltekit } from '@sveltejs/kit/vite';
-import type { Build } from 'bun';
 
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), '');
@@ -21,17 +20,7 @@ export default defineConfig(({ mode }) => {
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
 					experimental: { async: true }
 				},
-				adapter: adapter({
-					buildOptions: {
-						compile: {
-							assets: ['./drizzle'],
-							...(typeof env.BUILD_TARGET === 'string' && {
-								outfile: (env.BUILD_TARGET as Build.CompileTarget) ?? 'server',
-								target: (env.BUILD_TARGET as Build.CompileTarget) ?? undefined
-							})
-						}
-					}
-				}),
+				adapter: adapter(),
 				experimental: { remoteFunctions: true }
 			})
 		],
@@ -62,6 +51,9 @@ export default defineConfig(({ mode }) => {
 					}
 				}
 			]
+		},
+		optimizeDeps: {
+			exclude: ['bun']
 		},
 		server: { allowedHosts: [new URL(env.ORIGIN ?? 'localhost:5173').host], port: 5174 },
 		devtools: {
