@@ -1,5 +1,5 @@
 import type { BrowserOptions, ErrorEvent, Log } from '@sentry/sveltekit';
-import { consoleLoggingIntegration, replayIntegration } from '@sentry/sveltekit';
+import * as Sentry from '@sentry/sveltekit';
 import { dev } from '$app/env';
 import { PUBLIC_SENTRY_DSN } from '$app/env/public';
 
@@ -58,14 +58,20 @@ export const sentryOptions = {
 	integrations: dev
 		? []
 		: [
-				consoleLoggingIntegration({ levels: ['warn', 'error'] }),
-				replayIntegration({
+				Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] }),
+				Sentry.replayIntegration({
 					maskAllText: false,
 					blockAllMedia: false
 				})
 			],
 	// This app handles OAuth codes, OTPs and member data. Sentry's built-in denylist doesn't cover
 	// parameters such as `code` and `state`, so values are not collected at all.
+	replaysSessionSampleRate: 0.1,
+
+	// If the entire session is not sampled, use the below sample rate to sample
+	// sessions when an error occurs.
+	replaysOnErrorSampleRate: 1.0,
+
 	dataCollection: {
 		userInfo: false,
 		cookies: false,
