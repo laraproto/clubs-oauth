@@ -55,15 +55,7 @@ export const sentryOptions = {
 	environment: dev ? 'development' : 'production',
 	tracesSampleRate: dev ? 1.0 : 0.1,
 	// in development this would also forward Vite's own output
-	integrations: dev
-		? []
-		: [
-				Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] }),
-				Sentry.replayIntegration({
-					maskAllText: false,
-					blockAllMedia: false
-				})
-			],
+	integrations: dev ? [] : [Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] })],
 	// This app handles OAuth codes, OTPs and member data. Sentry's built-in denylist doesn't cover
 	// parameters such as `code` and `state`, so values are not collected at all.
 	replaysSessionSampleRate: 0.1,
