@@ -75,7 +75,7 @@
 			<Form.Control>
 				{#snippet children({ props })}
 					<Form.Label>OTP</Form.Label>
-					<Input {...props} bind:value={$formData.otp} />
+					<Input data-sentry-mask {...props} bind:value={$formData.otp} />
 				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />

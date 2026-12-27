@@ -138,7 +138,7 @@
 										}}
 										class="max-w-fit rounded-md bg-muted p-2"
 									>
-										<code>{newClientSecret}</code>
+										<code data-sentry-mask>{newClientSecret}</code>
 									</Tooltip.Trigger>
 									<Tooltip.Content>
 										{#if copied}

@@ -54,6 +54,12 @@ const handleCsrf: Handle = ({ event, resolve }) => {
 	return resolve(event);
 };
 
+const documentPolicyHandle: Handle = async ({ event, resolve }) => {
+	const response = await resolve(event);
+	response.headers.set('Document-Policy', 'js-profiling');
+	return response;
+};
+
 const handleBetterAuth: Handle = async ({ event, resolve }) => {
 	const session = await auth.api.getSession({ headers: event.request.headers });
 
@@ -68,11 +74,24 @@ const handleBetterAuth: Handle = async ({ event, resolve }) => {
 
 		event.locals.session = session.session;
 		event.locals.user = user;
+
+		Sentry.setUser({
+			id: user.id,
+			email: user.email,
+			username: user.name,
+			ip_address: event.getClientAddress(),
+			role: user.role
+		});
 	}
 
 	return svelteKitHandler({ event, resolve, auth, building });
 };
 
-export const handle: Handle = sequence(Sentry.sentryHandle(), handleCsrf, handleBetterAuth);
+export const handle: Handle = sequence(
+	Sentry.sentryHandle(),
+	documentPolicyHandle,
+	handleCsrf,
+	handleBetterAuth
+);
 
 export const handleError = Sentry.handleErrorWithSentry();

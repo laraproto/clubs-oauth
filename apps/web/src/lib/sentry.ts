@@ -1,5 +1,5 @@
 import type { BrowserOptions, ErrorEvent, Log } from '@sentry/sveltekit';
-import { consoleLoggingIntegration } from '@sentry/sveltekit';
+import { consoleLoggingIntegration, replayIntegration } from '@sentry/sveltekit';
 import { dev } from '$app/env';
 import { PUBLIC_SENTRY_DSN } from '$app/env/public';
 
@@ -55,7 +55,15 @@ export const sentryOptions = {
 	environment: dev ? 'development' : 'production',
 	tracesSampleRate: dev ? 1.0 : 0.1,
 	// in development this would also forward Vite's own output
-	integrations: dev ? [] : [consoleLoggingIntegration({ levels: ['warn', 'error'] })],
+	integrations: dev
+		? []
+		: [
+				consoleLoggingIntegration({ levels: ['warn', 'error'] }),
+				replayIntegration({
+					maskAllText: false,
+					blockAllMedia: false
+				})
+			],
 	// This app handles OAuth codes, OTPs and member data. Sentry's built-in denylist doesn't cover
 	// parameters such as `code` and `state`, so values are not collected at all.
 	dataCollection: {

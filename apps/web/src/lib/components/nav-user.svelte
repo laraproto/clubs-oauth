@@ -59,7 +59,7 @@
 						</Avatar.Root>
 						<div class="grid flex-1 text-start text-sm leading-tight">
 							<span class="truncate font-medium">{userState.user.name.split(' ')[0]}</span>
-							<span class="truncate text-xs">{userState.user.email}</span>
+							<span data-sentry-mask class="truncate text-xs">{userState.user.email}</span>
 						</div>
 					</div>
 				</DropdownMenu.Label>

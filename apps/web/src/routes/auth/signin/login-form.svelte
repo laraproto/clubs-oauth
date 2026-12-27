@@ -75,7 +75,7 @@
 			<Form.Control>
 				{#snippet children({ props })}
 					<Form.Label>Email</Form.Label>
-					<Input {...props} bind:value={$formData.email} />
+					<Input data-sentry-mask {...props} bind:value={$formData.email} />
 				{/snippet}
 			</Form.Control>
 			<Form.Description>Type your club email here.</Form.Description>
