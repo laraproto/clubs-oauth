@@ -37,7 +37,9 @@
 						<div class="grid flex-1 text-start text-sm leading-tight">
 							<!-- Is this so I don't deadname myself? Maybe - Lara -->
 							<span class="truncate font-medium">{userState.user.name.split(' ')[0]}</span>
-							<span class="truncate text-xs">{userState.user.email}</span>
+							<span data-sentry-mask class="sentry-mask truncate text-xs">
+								{userState.user.email}
+							</span>
 						</div>
 						<ChevronsUpDownIcon class="ms-auto size-4" />
 					</Sidebar.MenuButton>
@@ -59,7 +61,9 @@
 						</Avatar.Root>
 						<div class="grid flex-1 text-start text-sm leading-tight">
 							<span class="truncate font-medium">{userState.user.name.split(' ')[0]}</span>
-							<span data-sentry-mask class="truncate text-xs">{userState.user.email}</span>
+							<span data-sentry-mask class="sentry-mask truncate text-xs">
+								{userState.user.email}
+							</span>
 						</div>
 					</div>
 				</DropdownMenu.Label>
